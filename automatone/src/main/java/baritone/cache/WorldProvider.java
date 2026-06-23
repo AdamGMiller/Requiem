@@ -19,6 +19,7 @@ package baritone.cache;
 
 import baritone.api.cache.IWorldProvider;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.world.World;
 
 /**
@@ -38,12 +39,12 @@ public class WorldProvider implements IWorldProvider {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
-        this.currentWorld.readFromNbt(tag);
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registries) {
+        this.currentWorld.readFromNbt(tag, registries);
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
-        this.currentWorld.writeToNbt(tag);
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registries) {
+        this.currentWorld.writeToNbt(tag, registries);
     }
 }

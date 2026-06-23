@@ -50,7 +50,7 @@ public final class RayTraceUtils {
         if (wouldSneak) {
             start = inferSneakingEyePosition(entity);
         } else {
-            start = entity.getCameraPosVec(1.0F); // do whatever is correct
+            start = entity.getEyePos(); // do whatever is correct
         }
         Vec3d direction = RotationUtils.calcVector3dFromRotation(rotation);
         Vec3d end = start.add(

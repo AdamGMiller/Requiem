@@ -49,6 +49,8 @@ import baritone.utils.player.EntityContext;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.jetbrains.annotations.Nullable;
@@ -246,12 +248,12 @@ public class Baritone implements IBaritone {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registries) {
         // NO-OP
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registries) {
         // NO-OP
     }
 
@@ -262,13 +264,13 @@ public class Baritone implements IBaritone {
     }
 
     @Override
-    public void writeSyncPacket(PacketByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
         buf.writeBoolean(this.isActive());
         this.pathingBehavior.writeToPacket(buf);
     }
 
     @Override
-    public void applySyncPacket(PacketByteBuf buf) {
+    public void applySyncPacket(RegistryByteBuf buf) {
         assert this.clientPathingBehaviour != null : "applySyncPacket called on a server world";
         boolean active = buf.readBoolean();
         if (active) {

@@ -21,6 +21,7 @@ import baritone.command.defaults.ClickCommand;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketEncoder;
 import net.minecraft.network.packet.payload.CustomPayload;
 import net.minecraft.util.UuidUtil;
 
@@ -47,8 +48,8 @@ public final class AutomatoneNetworking {
 
     public record FakePlayerSpawnPayload(byte[] data) implements CustomPayload {
         public static final CustomPayload.Id<FakePlayerSpawnPayload> ID = new CustomPayload.Id<>(FakePlayers.SPAWN_PACKET_ID);
-        public static final PacketCodec<RegistryByteBuf, FakePlayerSpawnPayload> CODEC = PacketCodec.ofStatic(
-            (buf, value) -> buf.writeBytes(value.data),
+        public static final PacketCodec<RegistryByteBuf, FakePlayerSpawnPayload> CODEC = PacketCodec.create(
+            (PacketEncoder<RegistryByteBuf, FakePlayerSpawnPayload>) (buf, value) -> buf.writeBytes(value.data),
             buf -> {
                 byte[] b = new byte[buf.readableBytes()];
                 buf.readBytes(b);
@@ -64,8 +65,8 @@ public final class AutomatoneNetworking {
 
     public record FakePlayerProfilePayload(byte[] data) implements CustomPayload {
         public static final CustomPayload.Id<FakePlayerProfilePayload> ID = new CustomPayload.Id<>(FakePlayers.PROFILE_UPDATE_PACKET_ID);
-        public static final PacketCodec<RegistryByteBuf, FakePlayerProfilePayload> CODEC = PacketCodec.ofStatic(
-            (buf, value) -> buf.writeBytes(value.data),
+        public static final PacketCodec<RegistryByteBuf, FakePlayerProfilePayload> CODEC = PacketCodec.create(
+            (PacketEncoder<RegistryByteBuf, FakePlayerProfilePayload>) (buf, value) -> buf.writeBytes(value.data),
             buf -> {
                 byte[] b = new byte[buf.readableBytes()];
                 buf.readBytes(b);

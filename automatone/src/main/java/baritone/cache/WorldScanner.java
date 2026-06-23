@@ -105,8 +105,7 @@ public enum WorldScanner implements IWorldScanner {
             return Collections.emptyList();
         }
 
-        ServerChunkManager chunkProvider = ctx.world().getChunkManager();
-        Chunk chunk = chunkProvider.getChunk(pos.x, pos.z, ChunkStatus.FULL, false);
+        Chunk chunk = ctx.world().getChunk(pos.x, pos.z, ChunkStatus.FULL, false);
         int playerY = ctx.feetPos().getY();
 
         if (!(chunk instanceof WorldChunk) || ((WorldChunk) chunk).isEmpty()) {

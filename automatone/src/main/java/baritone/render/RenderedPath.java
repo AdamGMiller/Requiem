@@ -75,7 +75,7 @@ public class RenderedPath {
         List<BlockPos> ret = new ArrayList<>(length);
 
         for (int i = 0; i < length; i++) {
-            ret.add(new BlockPos(buf.readBlockPos()));
+            ret.add(BlockPos.PACKET_CODEC.decode(buf));
         }
 
         return ret;

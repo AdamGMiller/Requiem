@@ -663,7 +663,7 @@ public class PathExecutor implements IPathExecutor {
         buf.writeVarInt(positions.size());
 
         for (BlockPos position : positions) {
-            buf.writeBlockPos(position);
+            BlockPos.PACKET_CODEC.encode(buf, position);
         }
     }
 }

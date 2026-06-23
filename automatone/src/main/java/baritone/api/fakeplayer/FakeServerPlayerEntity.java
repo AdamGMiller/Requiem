@@ -44,12 +44,15 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.ConnectedClientData;
 import net.minecraft.network.NetworkSide;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.PacketByteBuf;
@@ -57,6 +60,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.EntityTrackerEntry;
+import net.minecraft.server.network.ClientInformation;
 import net.minecraft.server.network.ServerPlayNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -80,11 +84,11 @@ public class FakeServerPlayerEntity extends ServerPlayerEntity implements Automa
     }
 
     public FakeServerPlayerEntity(EntityType<? extends PlayerEntity> type, ServerWorld world, GameProfile profile) {
-        super(world.getServer(), world, profile);
+        super(world.getServer(), world, profile, ClientInformation.defaults());
         ((IEntityAccessor)this).automatone$setType(type);
-        this.setStepHeight(0.6f); // same step height as LivingEntity
+        this.getAttributeInstance(EntityAttributes.GENERIC_STEP_HEIGHT).setBaseValue(0.6f); // same step height as LivingEntity
         // Side effects go brr
-        new ServerPlayNetworkHandler(world.getServer(), new ClientConnection(NetworkSide.S2C), this);
+        new ServerPlayNetworkHandler(world.getServer(), new ClientConnection(NetworkSide.S2C), this, ConnectedClientData.create(profile, false));
     }
 
     public void selectHotbarSlot(int hotbarSlot) {
@@ -216,8 +220,9 @@ public class FakeServerPlayerEntity extends ServerPlayerEntity implements Automa
     @Override
     public void readCustomDataFromNbt(NbtCompound tag) {
         super.readCustomDataFromNbt(tag);
-        if (tag.contains("automatone:display_profile", NbtType.COMPOUND)) {
-            this.displayProfile = NbtHelper.toGameProfile(tag.getCompound("automatone:display_profile"));
+        if (tag.contains("automatone:display_profile", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound profileTag = tag.getCompound("automatone:display_profile");
+            this.displayProfile = new GameProfile(profileTag.getUuid("id"), profileTag.getString("name"));
         }
         if (tag.contains("head_yaw")) {
             this.headYaw = tag.getFloat("head_yaw");
@@ -228,7 +233,10 @@ public class FakeServerPlayerEntity extends ServerPlayerEntity implements Automa
     public void writeCustomDataToNbt(NbtCompound tag) {
         super.writeCustomDataToNbt(tag);
         if (this.displayProfile != null) {
-            tag.put("automatone:display_profile", NbtHelper.writeGameProfile(new NbtCompound(), this.displayProfile));
+            NbtCompound profileTag = new NbtCompound();
+            profileTag.putUuid("id", this.displayProfile.getId());
+            profileTag.putString("name", this.displayProfile.getName());
+            tag.put("automatone:display_profile", profileTag);
         }
         tag.putFloat("head_yaw", this.headYaw);
     }
@@ -239,7 +247,7 @@ public class FakeServerPlayerEntity extends ServerPlayerEntity implements Automa
         writeToSpawnPacket(buf);
         byte[] data = new byte[buf.readableBytes()];
         buf.readBytes(data);
-        return new CustomPayloadS2CPacket(new AutomatoneNetworking.FakePlayerSpawnPayload(data));
+        return (Packet<ClientPlayPacketListener>) (Packet<?>) new CustomPayloadS2CPacket(new AutomatoneNetworking.FakePlayerSpawnPayload(data));
     }
 
     protected void writeToSpawnPacket(PacketByteBuf buf) {

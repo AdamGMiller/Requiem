@@ -22,6 +22,7 @@ import baritone.api.cache.IContainerMemory;
 import baritone.api.cache.IWaypointCollection;
 import baritone.api.cache.IWorldData;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.world.World;
 
@@ -43,13 +44,13 @@ public class WorldData implements IWorldData {
         this.dimension = dimension;
     }
 
-    public void readFromNbt(NbtCompound tag) {
-        this.containerMemory.read(tag.getCompound("containers"));
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registries) {
+        this.containerMemory.read(tag.getCompound("containers"), registries);
         this.waypoints.readFromNbt(tag.getCompound("waypoints"));
     }
 
-    public void writeToNbt(NbtCompound tag) {
-        tag.put("containers", containerMemory.toNbt());
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registries) {
+        tag.put("containers", containerMemory.toNbt(registries));
         tag.put("waypoints", waypoints.toNbt());
     }
 

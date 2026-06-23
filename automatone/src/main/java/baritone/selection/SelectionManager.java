@@ -8,7 +8,8 @@ import baritone.api.selection.ISelectionManager;
 import baritone.api.utils.BetterBlockPos;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -126,12 +127,12 @@ public class SelectionManager implements ISelectionManager {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registries) {
         // NO-OP
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registries) {
         // NO-OP
     }
 
@@ -147,24 +148,24 @@ public class SelectionManager implements ISelectionManager {
     }
 
     @Override
-    public void writeSyncPacket(PacketByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
         buf.writeVarInt(this.selectionsArr.length);
 
         for (ISelection sel : this.selectionsArr) {
-            buf.writeBlockPos(sel.pos1());
-            buf.writeBlockPos(sel.pos2());
+            BlockPos.PACKET_CODEC.encode(buf, sel.pos1());
+            BlockPos.PACKET_CODEC.encode(buf, sel.pos2());
         }
     }
 
     @Override
-    public void applySyncPacket(PacketByteBuf buf) {
+    public void applySyncPacket(RegistryByteBuf buf) {
         this.removeAllSelections();
 
         int length = buf.readVarInt();
 
         for (int i = 0; i < length; i++) {
-            BlockPos pos1 = buf.readBlockPos();
-            BlockPos pos2 = buf.readBlockPos();
+            BlockPos pos1 = BlockPos.PACKET_CODEC.decode(buf);
+            BlockPos pos2 = BlockPos.PACKET_CODEC.decode(buf);
             this.addSelection(new BetterBlockPos(pos1), new BetterBlockPos(pos2));
         }
 

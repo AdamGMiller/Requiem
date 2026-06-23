@@ -30,7 +30,7 @@ public enum BlockById implements IDatatypeFor<Block> {
 
     @Override
     public Block get(IDatatypeContext ctx) throws CommandException {
-        Identifier id = Identifier.of(ctx.getConsumer().getString());
+        Identifier id = Identifier.tryParse(ctx.getConsumer().getString());
         Block block;
         if ((block = Registries.BLOCK.getOrEmpty(id).orElse(null)) == null) {
             throw new IllegalArgumentException("no block found by that id");

@@ -24,7 +24,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.loot.LootTable;
 import net.minecraft.loot.LootTables;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
@@ -137,13 +139,13 @@ public final class BlockOptionalMeta {
     // TODO check if erasing the metadata of both the block and the drops is a good idea
     private static synchronized List<Item> drops(ServerWorld world, Block b) {
         return drops.computeIfAbsent(b, block -> {
-            Identifier lootTableLocation = block.getLootTableId();
+            RegistryKey<LootTable> lootTableLocation = block.getLootTableId();
             if (lootTableLocation == LootTables.EMPTY) {
                 return Collections.emptyList();
             } else {
                 List<Item> items = new ArrayList<>();
 
-                world.getServer().getLootManager().getLootTable(lootTableLocation).generateLoot(
+                world.getServer().method_58576().getLootTable(lootTableLocation).generateLoot(
                     new LootContext.Builder(new LootContextParameterSet.Builder(world)
                             .add(LootContextParameters.ORIGIN, Vec3d.of(BlockPos.ZERO))
                             .add(LootContextParameters.TOOL, ItemStack.EMPTY)

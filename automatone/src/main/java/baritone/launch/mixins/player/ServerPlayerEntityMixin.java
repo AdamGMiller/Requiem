@@ -42,6 +42,7 @@ import net.minecraft.network.encryption.PlayerPublicKey;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.DimensionTransition;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -67,7 +68,7 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity {
     }
 
     @Inject(method = "moveToWorld", at = @At("HEAD"), cancellable = true)
-    private void callSuperMoveToWorld(ServerWorld destination, CallbackInfoReturnable<Entity> cir) {
+    private void callSuperMoveToWorld(DimensionTransition destination, CallbackInfoReturnable<Entity> cir) {
         if (this instanceof AutomatoneFakePlayer) {
             cir.setReturnValue(super.moveToWorld(destination));
         }
