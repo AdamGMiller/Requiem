@@ -120,4 +120,44 @@ dependencies {
     include "org.ladysnake:blabber:${rootProject.blabber_version}"
     include "org.ladysnake:impersonate:${rootProject.impersonate_version}"
     include "me.lucko:fabric-permissions-api:${rootProject.fpa_version}"
+
+    // elmendorf: Fabric mod (has mixins), dev-only (no include so it is NOT shipped)
+    modImplementation("org.ladysnake:elmendorf:${rootProject.elmendorf_version}") {
+        exclude group: 'net.fabricmc'
+        exclude group: 'net.fabricmc.fabric-api'
+    }
+}
+
+// ===== Testmod =====
+
+sourceSets {
+    testmod {
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+    }
+}
+
+loom {
+    runs {
+        gametest {
+            server()
+            name = "Game Test"
+            source sourceSets.testmod
+            property "fabric-api.gametest"
+            property "fabric-api.gametest.report-file", "${project.buildDir}/junit.xml"
+            vmArg "-ea"
+        }
+    }
+}
+
+dependencies {
+    testmodImplementation sourceSets.main.output
+    testmodImplementation "org.mockito:mockito-core:5.11.0"
+}
+
+tasks.named('processTestmodResources') {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
 }

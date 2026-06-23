@@ -34,7 +34,7 @@
  */
 package ladysnake.requiemtest;
 
-import io.github.ladysnake.elmendorf.GameTestUtil;
+import org.ladysnake.elmendorf.GameTestUtil;
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -45,9 +45,9 @@ import net.minecraft.item.Items;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
-import org.quiltmc.qsl.testing.api.game.QuiltGameTest;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 
-public class RequiemTestSuite implements QuiltGameTest {
+public class RequiemTestSuite implements FabricGameTest {
 
     @GameTest(structureName = EMPTY_STRUCTURE)
     public void goldenApplesCureZombies(TestContext ctx) {

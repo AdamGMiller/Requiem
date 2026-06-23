@@ -34,12 +34,13 @@
  */
 package ladysnake.requiem.common.item;
 
-import io.github.ladysnake.elmendorf.GameTestUtil;
+import org.ladysnake.elmendorf.GameTestUtil;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.event.requiem.SoulCaptureEvents;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
 import ladysnake.requiem.common.remnant.RemnantTypes;
 import ladysnake.requiem.core.entity.SoulHolderComponent;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.boss.WitherEntity;
@@ -50,9 +51,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
-import org.quiltmc.qsl.testing.api.game.QuiltGameTest;
 
-public class EmptySoulVesselItemTests implements QuiltGameTest {
+public class EmptySoulVesselItemTests implements FabricGameTest {
     @GameTest(structureName = EMPTY_STRUCTURE)
     public void computeSoulDefense(TestContext ctx) {
         LivingEntity mob = new PiglinBruteEntity(EntityType.PIGLIN_BRUTE, ctx.getWorld());

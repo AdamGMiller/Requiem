@@ -35,6 +35,7 @@
 package ladysnake.requiem.common.item;
 
 import ladysnake.requiem.common.entity.RequiemEntities;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.dispenser.DispenserBlock;
 import net.minecraft.block.entity.DispenserBlockEntity;
@@ -43,18 +44,17 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import org.quiltmc.qsl.testing.api.game.QuiltGameTest;
 
 import java.util.Objects;
 
-public class FilledSoulVesselItemTests implements QuiltGameTest {
+public class FilledSoulVesselItemTests implements FabricGameTest {
 
     @GameTest(structureName = EMPTY_STRUCTURE)
     public void filledVesselDispensingWorks(TestContext ctx) {
         BlockPos dispenserPos = new BlockPos(1, 1, 1);
         Direction dispenserFacing = Direction.EAST;
         ctx.setBlockState(dispenserPos, Blocks.DISPENSER.getDefaultState().with(DispenserBlock.FACING, dispenserFacing));
-        ((DispenserBlockEntity) Objects.requireNonNull(ctx.getBlockEntity(dispenserPos))).addToFirstFreeSlot(FilledSoulVesselItem.forEntityType(EntityType.GLOW_SQUID));
+        ((DispenserBlockEntity) Objects.requireNonNull(ctx.getBlockEntity(dispenserPos))).tryInsert(FilledSoulVesselItem.forEntityType(EntityType.GLOW_SQUID));
         ctx.setBlockState(1, 1, 2, Blocks.REDSTONE_BLOCK);
         ctx.waitAndRun(7, () -> {   // wait until redstone tick gets processed
             ctx.expectEntityAt(RequiemEntities.RELEASED_SOUL, dispenserPos.offset(dispenserFacing));

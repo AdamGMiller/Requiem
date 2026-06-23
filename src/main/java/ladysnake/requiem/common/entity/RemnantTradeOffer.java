@@ -34,20 +34,90 @@
  */
 package ladysnake.requiem.common.entity;
 
+import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.village.TradeOffer;
+import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradeableItem;
 
+import java.util.List;
 import java.util.Optional;
 
 public class RemnantTradeOffer extends TradeOffer {
+    public static final String DEMON_TRADE_KEY = "requiem:demon_trade";
+
     private final TradeOffer vanillaOffer, demonOffer;
     private final boolean exorcism;
     private boolean tempDisabled;
     boolean demonCustomer;
+
+    /**
+     * Wraps the vanilla {@link TradeOffer} {@link Codec} so that {@link RemnantTradeOffer}s round-trip
+     * through NBT serialization. 1.21 moved trade serialization to codecs, which would otherwise drop
+     * the demon/vanilla offer pair and downgrade mortician trades to plain offers on save/load.
+     */
+    public static Codec<TradeOffer> wrapCodec(Codec<TradeOffer> original) {
+        return new Codec<>() {
+            @Override
+            public <T> DataResult<Pair<TradeOffer, T>> decode(DynamicOps<T> ops, T input) {
+                NbtElement nbt = ops.convertTo(NbtOps.INSTANCE, input);
+                if (nbt instanceof NbtCompound compound && compound.getBoolean(DEMON_TRADE_KEY)) {
+                    return DataResult.success(Pair.of(fromNbt(compound), ops.empty()));
+                }
+                return original.decode(ops, input);
+            }
+
+            @Override
+            public <T> DataResult<T> encode(TradeOffer offer, DynamicOps<T> ops, T prefix) {
+                if (offer instanceof RemnantTradeOffer remnantOffer) {
+                    return DataResult.success(NbtOps.INSTANCE.convertTo(ops, remnantOffer.toNbt()));
+                }
+                return original.encode(offer, ops, prefix);
+            }
+        };
+    }
+
+    /**
+     * Wraps the vanilla {@link TradeOffer} {@link PacketCodec} so that {@link RemnantTradeOffer}s survive
+     * being synced to the client (the client needs the {@link RemnantTradeOffer} subtype to display the
+     * exorcism trade overlay). A leading boolean flags remnant offers on the wire.
+     */
+    public static PacketCodec<RegistryByteBuf, TradeOffer> wrapPacketCodec(PacketCodec<RegistryByteBuf, TradeOffer> original) {
+        return new PacketCodec<>() {
+            @Override
+            public TradeOffer decode(RegistryByteBuf buf) {
+                if (buf.readBoolean()) {
+                    return fromNbt(buf.readNbtCompound());
+                }
+                return original.decode(buf);
+            }
+
+            @Override
+            public void encode(RegistryByteBuf buf, TradeOffer offer) {
+                if (offer instanceof RemnantTradeOffer remnantOffer) {
+                    buf.writeBoolean(true);
+                    buf.writeNbt(remnantOffer.toNbt());
+                } else {
+                    buf.writeBoolean(false);
+                    original.encode(buf, offer);
+                }
+            }
+        };
+    }
+
+    public static TradeOfferList toOfferList(List<TradeOffer> offers) {
+        TradeOfferList list = new TradeOfferList();
+        list.addAll(offers);
+        return list;
+    }
 
     public static RemnantTradeOffer fromNbt(NbtCompound compound) {
         TradeOffer vanillaOffer = tradeOfferFromNbt(compound.getCompound("vanilla_offer"));
@@ -201,7 +271,7 @@ public class RemnantTradeOffer extends TradeOffer {
 
     public NbtCompound toNbt() {
         NbtCompound whole = new NbtCompound();
-        whole.putBoolean("requiem:demon_trade", true);
+        whole.putBoolean(DEMON_TRADE_KEY, true);
         whole.put("demon_offer", tradeOfferToNbt(this.demonOffer));
         whole.put("vanilla_offer", tradeOfferToNbt(this.vanillaOffer));
         whole.putBoolean("exorcism", this.exorcism);

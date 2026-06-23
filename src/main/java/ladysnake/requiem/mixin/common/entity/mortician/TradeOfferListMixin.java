@@ -34,26 +34,48 @@
  */
 package ladysnake.requiem.mixin.common.entity.mortician;
 
+import com.mojang.serialization.Codec;
 import ladysnake.requiem.common.entity.RemnantTradeOffer;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
-import java.util.ArrayList;
-
+/**
+ * Rebuilds {@link TradeOfferList}'s codecs to be aware of {@link RemnantTradeOffer}.
+ * <p>
+ * 1.21 replaced the old {@code TradeOfferList(NbtCompound)} constructor (which Requiem used to hook to
+ * restore demon trades on load) with {@link TradeOfferList#CODEC} / {@link TradeOfferList#PACKET_CODEC}.
+ * The vanilla codecs only know about plain {@link TradeOffer}s, so without this mixin a mortician's demon
+ * trades are silently downgraded to vanilla offers on save/load and on client sync.
+ */
 @Mixin(TradeOfferList.class)
-public class TradeOfferListMixin extends ArrayList<TradeOffer> {
-    @Inject(method = "<init>(Lnet/minecraft/nbt/NbtCompound;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/village/TradeOfferList;add(Ljava/lang/Object;)Z", shift = At.Shift.AFTER), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void swapDemonTrades(NbtCompound nbtCompound, CallbackInfo ci, NbtList offers, int i) {
-        NbtCompound offerNbt = offers.getCompound(i);
-        if (offerNbt.contains("requiem:demon_trade")) {
-            this.set(i, RemnantTradeOffer.fromNbt(offerNbt));
-        }
+public class TradeOfferListMixin {
+    @Mutable
+    @Shadow
+    @Final
+    public static Codec<TradeOfferList> CODEC;
+
+    @Mutable
+    @Shadow
+    @Final
+    public static PacketCodec<RegistryByteBuf, TradeOfferList> PACKET_CODEC;
+
+    @Inject(method = "<clinit>", at = @At("TAIL"))
+    private static void requiem$wrapTradeCodecs(CallbackInfo ci) {
+        CODEC = RemnantTradeOffer.wrapCodec(TradeOffer.CODEC).listOf()
+            .fieldOf("Recipes")
+            .xmap(RemnantTradeOffer::toOfferList, list -> list)
+            .codec();
+        PACKET_CODEC = RemnantTradeOffer.wrapPacketCodec(TradeOffer.PACKET_CODEC)
+            .apply(PacketCodecs.toCollection(size -> new TradeOfferList()));
     }
 }

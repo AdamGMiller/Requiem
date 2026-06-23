@@ -34,13 +34,14 @@
  */
 package ladysnake.requiem.common.entity;
 
-import io.github.ladysnake.elmendorf.GameTestUtil;
+import org.ladysnake.elmendorf.GameTestUtil;
 import ladysnake.requiem.api.v1.record.GlobalRecord;
 import ladysnake.requiem.common.RequiemRecordTypes;
 import ladysnake.requiem.common.block.RequiemBlocks;
 import ladysnake.requiem.common.block.obelisk.ObeliskTests;
 import ladysnake.requiem.common.block.obelisk.RunestoneBlockEntity;
 import ladysnake.requiem.core.record.EntityPositionClerk;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.GameTestException;
@@ -48,9 +49,8 @@ import net.minecraft.test.TestContext;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import org.quiltmc.qsl.testing.api.game.QuiltGameTest;
 
-public class MorticianEntityTests implements QuiltGameTest {
+public class MorticianEntityTests implements FabricGameTest {
     @GameTest(structureName = ObeliskTests.POWERED_SMALL_OBELISK)
     public void oldEtherealMorticiansGetConverted(TestContext ctx) {
         BlockPos controllerPos = new BlockPos(20, 3, 20);

@@ -34,15 +34,17 @@
  */
 package ladysnake.requiem.common.remnant;
 
-import io.github.ladysnake.elmendorf.GameTestUtil;
+import org.ladysnake.elmendorf.GameTestUtil;
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.WeightedPressurePlateBlock;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.registry.Holder;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
@@ -54,14 +56,13 @@ import net.minecraft.world.event.BlockPositionSource;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.event.PositionSource;
 import net.minecraft.world.event.listener.GameEventListener;
-import org.quiltmc.qsl.testing.api.game.QuiltGameTest;
 
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-public class VagrantPlayerTests implements QuiltGameTest {
+public class VagrantPlayerTests implements FabricGameTest {
     @GameTest(structureName = EMPTY_STRUCTURE)
     public void vagrantPlayersDoNotTriggerPressurePlates(TestContext ctx) {
         ServerPlayerEntity regularPlayer = ctx.spawnServerPlayer(2, 0, 2);
@@ -95,9 +96,9 @@ public class VagrantPlayerTests implements QuiltGameTest {
         PossessionComponent.get(possessor).startPossessing(zombie);
 
         var listener = new GameEventListener() {
-            private final Map<LivingEntity, Set<GameEvent>> detectedEntities = new WeakHashMap<>();
+            private final Map<LivingEntity, Set<Holder<GameEvent>>> detectedEntities = new WeakHashMap<>();
 
-            public boolean detected(LivingEntity entity, GameEvent event) {
+            public boolean detected(LivingEntity entity, Holder<GameEvent> event) {
                 return detectedEntities.getOrDefault(entity, Set.of()).contains(event);
             }
 
@@ -112,7 +113,7 @@ public class VagrantPlayerTests implements QuiltGameTest {
             }
 
             @Override
-            public boolean listen(ServerWorld world, GameEvent gameEvent, GameEvent.Context context, Vec3d vec3d) {
+            public boolean listen(ServerWorld world, Holder<GameEvent> gameEvent, GameEvent.Context context, Vec3d vec3d) {
                 if (context.sourceEntity() instanceof LivingEntity living) {
                     this.detectedEntities.computeIfAbsent(living, e -> new HashSet<>()).add(gameEvent);
                     return true;

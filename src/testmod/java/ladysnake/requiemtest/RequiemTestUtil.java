@@ -34,7 +34,7 @@
  */
 package ladysnake.requiemtest;
 
-import io.github.ladysnake.elmendorf.GameTestUtil;
+import org.ladysnake.elmendorf.GameTestUtil;
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
 import ladysnake.requiem.common.remnant.RemnantTypes;

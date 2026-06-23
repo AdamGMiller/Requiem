@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "requiem-test",
+  "version": "${version}",
+  "name": "Requiem Test Mod",
+  "description": "It's just a test... Or is it?",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "ladysnake.requiemtest.RequiemTestSuite",
+      "ladysnake.requiem.common.block.obelisk.ObeliskTests",
+      "ladysnake.requiem.common.effect.SoulboundEffectTests",
+      "ladysnake.requiem.common.item.EmptySoulVesselItemTests",
+      "ladysnake.requiem.common.item.FilledSoulVesselItemTests",
+      "ladysnake.requiem.common.item.DemonSoulVesselItemTests",
+      "ladysnake.requiem.common.possession.PossessionStatusEffectsTests",
+      "ladysnake.requiem.common.possession.PossessionAiTests",
+      "ladysnake.requiem.common.entity.MorticianEntityTests",
+      "ladysnake.requiem.common.remnant.DroppedVesselTrackerTests",
+      "ladysnake.requiem.common.remnant.VagrantPlayerTests",
+      "ladysnake.requiem.compat.OriginsCompatTest",
+      "ladysnake.requiemtest.PlayerShellsTests"
+    ]
+  },
+  "mixins": [
+    "mixins.requiem-test.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "fabric-api": "*",
+    "requiem": "*",
+    "elmendorf": "*"
+  },
+  "icon": "assets/requiem-test/textures/skull_logo.png",
+  "contact": {
+    "sources": "https://github.com/Ladysnake/Requiem",
+    "issues": "https://github.com/Ladysnake/Requiem/issues"
+  }
+}

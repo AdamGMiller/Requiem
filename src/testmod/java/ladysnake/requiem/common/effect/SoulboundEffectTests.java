@@ -34,19 +34,19 @@
  */
 package ladysnake.requiem.common.effect;
 
-import io.github.ladysnake.elmendorf.GameTestUtil;
+import org.ladysnake.elmendorf.GameTestUtil;
 import ladysnake.requiem.common.entity.effect.RequiemStatusEffects;
 import ladysnake.requiemtest.RequiemTestUtil;
 import ladysnake.requiemtest.mixin.EffectCommandAccessor;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
-import org.quiltmc.qsl.testing.api.game.QuiltGameTest;
 
 import java.util.List;
 
-public class SoulboundEffectTests implements QuiltGameTest {
+public class SoulboundEffectTests implements FabricGameTest {
     @GameTest(structureName = EMPTY_STRUCTURE)
     public void attritionSticksToSpirits(TestContext ctx) {
         ServerPlayerEntity ghost = RequiemTestUtil.spawnGhost(ctx);
