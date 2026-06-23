@@ -35,22 +35,26 @@
 package baritone.launch.mixins.player;
 
 import baritone.api.fakeplayer.AutomatoneFakePlayer;
-import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementDisplay;
+import net.minecraft.advancement.AdvancementHolder;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerAdvancementTracker.class)
 public abstract class PlayerAdvancementTrackerMixin {
     @Shadow
     private ServerPlayerEntity owner;
 
-    @Inject(method = "grantCriterion", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/PlayerManager;broadcastSystemMessage(Lnet/minecraft/text/Text;Z)V"), cancellable = true)
-    private void cancelAdvancementProgress(Advancement advancement, String criterionName, CallbackInfoReturnable<Boolean> cir) {
-        if (this.owner instanceof AutomatoneFakePlayer) cir.setReturnValue(true);
+    // In 1.21.1 the advancement chat announcement was moved out of grantCriterion into a private
+    // lambda (the Consumer passed to Advancement#display's Optional.ifPresent). We cancel that
+    // announcement for Automatone's fake players so bots do not broadcast advancements in chat.
+    @Inject(method = "method_53637", at = @At("HEAD"), cancellable = true)
+    private void cancelAdvancementAnnouncement(AdvancementHolder advancement, AdvancementDisplay display, CallbackInfo ci) {
+        if (this.owner instanceof AutomatoneFakePlayer) ci.cancel();
     }
 }

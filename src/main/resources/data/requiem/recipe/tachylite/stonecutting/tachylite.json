@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "tag": "requiem:tachylite"
+  },
+  "result": {
+    "id": "requiem:tachylite/tachylite",
+    "count": 1
+  }
+}

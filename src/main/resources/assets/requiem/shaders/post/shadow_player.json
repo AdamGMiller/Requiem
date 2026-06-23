@@ -11,7 +11,7 @@
       "outtarget": "blurred_players"
     },
     {
-      "name": "blur",
+      "name": "requiem:blur",
       "intarget": "blurred_players",
       "outtarget": "swap",
       "uniforms": [
@@ -26,7 +26,7 @@
       ]
     },
     {
-      "name": "blur",
+      "name": "requiem:blur",
       "intarget": "swap",
       "outtarget": "blurred_players",
       "uniforms": [

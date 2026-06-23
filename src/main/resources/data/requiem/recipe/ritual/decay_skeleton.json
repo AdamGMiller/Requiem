@@ -1,0 +1,29 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "bewitchment"
+      ]
+    }
+  ],
+  "type": "bewitchment:ritual_recipe",
+  "ingredients": [
+    {
+      "item": "bewitchment:taglock"
+    },
+    {
+      "item": "bewitchment:grim_elixir"
+    },
+    {
+      "item": "bewitchment:ectoplasm"
+    },
+    {
+      "item": "minecraft:bone"
+    }
+  ],
+  "inner": "fiery",
+  "outer": "eldritch",
+  "ritual_function": "requiem:decay",
+  "cost": 666
+}

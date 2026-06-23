@@ -87,8 +87,13 @@ public record PossessionItemOverrideWrapper(
         .build()
         .xmap(PossessionItemOverrideWrapper::initNow, Function.identity());
 
-    // The compressed NBT codec used by PacketByteBuf#encode fails on nulls, so we cannot use regular JSON objects
-    public static final Codec<PossessionItemOverrideWrapper> NETWORK_CODEC = codecV1(MoreCodecs.STRING_JSON).codec();
+    // Fabric's synced dynamic registries have the *client* re-parse its own local datapack copies
+    // of the entries using this network codec (see ClientRegistriesDynamicRegistriesMixin). It must
+    // therefore parse the raw data files exactly like CODEC: both schema versions, with real JSON
+    // objects (DYNAMIC_JSON) rather than string-encoded JSON. The data files contain no JSON nulls,
+    // so the historical PacketByteBuf/NBT null limitation that previously forced STRING_JSON here
+    // does not apply.
+    public static final Codec<PossessionItemOverrideWrapper> NETWORK_CODEC = CODEC;
 
     private static MapCodec<PossessionItemOverrideWrapper> codecV1(Codec<JsonElement> jsonCodec) {
         return RecordCodecBuilder.mapCodec(instance -> instance.group(

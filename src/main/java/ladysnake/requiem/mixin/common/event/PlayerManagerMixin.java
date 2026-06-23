@@ -34,6 +34,7 @@
  */
 package ladysnake.requiem.mixin.common.event;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import ladysnake.requiem.api.v1.event.minecraft.PlayerRespawnCallback;
 import ladysnake.requiem.api.v1.event.minecraft.PrepareRespawnCallback;
 import ladysnake.requiem.api.v1.event.minecraft.SyncServerResourcesCallback;
@@ -41,14 +42,11 @@ import net.minecraft.network.ClientConnection;
 import net.minecraft.network.ConnectedClientData;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -56,7 +54,6 @@ import java.util.List;
 
 @Mixin(PlayerManager.class)
 public abstract class PlayerManagerMixin {
-    private static final ThreadLocal<ServerWorld> REQUIEM$RESPAWN_WORLD = new ThreadLocal<>();
 
     @Shadow @Final private List<ServerPlayerEntity> players;
 
@@ -72,33 +69,22 @@ public abstract class PlayerManagerMixin {
         }
     }
 
-    @ModifyVariable(
+    @Inject(
         method = "respawnPlayer",
         at = @At(
-            value = "FIELD",
-            opcode = Opcodes.GETFIELD,
-            target = "Lnet/minecraft/server/network/ServerPlayerEntity;networkHandler:Lnet/minecraft/server/network/ServerPlayNetworkHandler;",
-            ordinal = 1
-        ),
-        ordinal = 1
+            value = "INVOKE",
+            target = "Lnet/minecraft/server/network/ServerPlayerEntity;copyFrom(Lnet/minecraft/server/network/ServerPlayerEntity;Z)V",
+            shift = At.Shift.AFTER
+        )
     )
-    private ServerPlayerEntity firePrepareRespawnEvent(ServerPlayerEntity clone, ServerPlayerEntity original, boolean returnFromEnd) {
+    private void firePrepareRespawnEvent(
+            ServerPlayerEntity original,
+            boolean returnFromEnd,
+            net.minecraft.entity.Entity.RemovalReason removalReason,
+            CallbackInfoReturnable<ServerPlayerEntity> cir,
+            @Local(ordinal = 1) ServerPlayerEntity clone
+    ) {
         PrepareRespawnCallback.EVENT.invoker().prepareRespawn(original, clone, returnFromEnd);
-        REQUIEM$RESPAWN_WORLD.set(clone.getServerWorld());
-        // Prevent players from respawning in fairly bad conditions
-        while(!clone.getWorld().isSpaceEmpty(clone) && clone.getY() < 256.0D) {
-            clone.setPosition(clone.getX(), clone.getY() + 1.0D, clone.getZ());
-        }
-        return clone;
-    }
-
-    @ModifyVariable(
-        method = "respawnPlayer",
-        at = @At("STORE"),
-        ordinal = 1
-    )
-    private ServerWorld fixRespawnWorld(ServerWorld respawnWorld) {
-        return REQUIEM$RESPAWN_WORLD.get();
     }
 
     @Inject(method = "respawnPlayer", at = @At("RETURN"))
