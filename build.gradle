@@ -92,11 +92,22 @@ dependencies {
     api project(path: ':locki', configuration: 'namedElements')
     api project(path: ':automatone', configuration: 'namedElements')
 
+    // Bundle sibling modules into the final jar (jar-in-jar) so it is self-contained
+    include project(':requiem-api')
+    include project(':requiem-core')
+    include project(':requiem-core:vaquero')
+    include project(':locki')
+    include project(':automatone')
+
     // Cardinal Components
     modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${rootProject.cca_version}") { exclude group: 'net.fabricmc'; exclude group: 'net.fabricmc.fabric-api' }
     modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${rootProject.cca_version}") { exclude group: 'net.fabricmc'; exclude group: 'net.fabricmc.fabric-api' }
     modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-scoreboard:${rootProject.cca_version}") { exclude group: 'net.fabricmc'; exclude group: 'net.fabricmc.fabric-api' }
     modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-world:${rootProject.cca_version}") { exclude group: 'net.fabricmc'; exclude group: 'net.fabricmc.fabric-api' }
+    include "org.ladysnake.cardinal-components-api:cardinal-components-base:${rootProject.cca_version}"
+    include "org.ladysnake.cardinal-components-api:cardinal-components-entity:${rootProject.cca_version}"
+    include "org.ladysnake.cardinal-components-api:cardinal-components-scoreboard:${rootProject.cca_version}"
+    include "org.ladysnake.cardinal-components-api:cardinal-components-world:${rootProject.cca_version}"
 
     // Required Ladysnake libraries
     modImplementation("org.ladysnake:satin:${rootProject.satin_version}") { exclude group: 'net.fabricmc'; exclude group: 'net.fabricmc.fabric-api' }
@@ -104,4 +115,9 @@ dependencies {
     modImplementation("org.ladysnake:blabber:${rootProject.blabber_version}") { exclude group: 'net.fabricmc'; exclude group: 'net.fabricmc.fabric-api' }
     modImplementation("org.ladysnake:impersonate:${rootProject.impersonate_version}") { exclude group: 'net.fabricmc'; exclude group: 'net.fabricmc.fabric-api' }
     modImplementation("me.lucko:fabric-permissions-api:${rootProject.fpa_version}") { exclude group: 'net.fabricmc'; exclude group: 'net.fabricmc.fabric-api' }
+    include "org.ladysnake:satin:${rootProject.satin_version}"
+    include "io.github.ladysnake:PlayerAbilityLib:${rootProject.pal_version}"
+    include "org.ladysnake:blabber:${rootProject.blabber_version}"
+    include "org.ladysnake:impersonate:${rootProject.impersonate_version}"
+    include "me.lucko:fabric-permissions-api:${rootProject.fpa_version}"
 }

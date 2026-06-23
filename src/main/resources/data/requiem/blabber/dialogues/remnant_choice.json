@@ -2,6 +2,9 @@
   "$schema": "https://ladysnake.github.io/wiki/blabber/dialogue.schema.json",
   "start_at": "introduction",
   "unskippable": true,
+  "layout": {
+    "type": "blabber:classic"
+  },
   "states": {
     "introduction": {
       "text": {
