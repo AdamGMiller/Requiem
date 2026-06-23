@@ -55,7 +55,7 @@ public abstract class RavagerEntityMixin extends RaiderEntity {
 
     @Inject(
         method = "tickMovement",
-        slice = @Slice(to = @At(value = "INVOKE", target = "Lnet/minecraft/world/GameRules;getBoolean(Lnet/minecraft/world/GameRules$Key;)Z")),
+        slice = @Slice(to = @At(value = "INVOKE", target = "Lnet/minecraft/world/GameRules;getBooleanValue(Lnet/minecraft/world/GameRules$Key;)Z")),
         at = @At(value = "FIELD", target = "Lnet/minecraft/entity/mob/RavagerEntity;horizontalCollision:Z")
     )
     private void disableClientsideGriefing(CallbackInfo ci) {

@@ -45,6 +45,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.potion.Potion;
 import net.minecraft.potion.Potions;
+import net.minecraft.registry.Holder;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -65,9 +66,9 @@ public abstract class WitchEntityMixin extends HostileEntity {
      * This injection makes them prioritize a more useful weakness potion - making it easier to heal back to human when possessing a zombie.
      */
     @ModifyVariable(method = "attack", at = @At(value = "LOAD"))
-    private Potion makeWitchesThrowWeaknessAtUndead(Potion thrownPotion, LivingEntity target, float charge) {
+    private Holder<Potion> makeWitchesThrowWeaknessAtUndead(Holder<Potion> thrownPotion, LivingEntity target, float charge) {
         if (target.isUndead() && !target.hasStatusEffect(StatusEffects.WEAKNESS)) {
-            return Potions.WEAKNESS.value();
+            return Potions.WEAKNESS;
         }
         return thrownPotion;
     }

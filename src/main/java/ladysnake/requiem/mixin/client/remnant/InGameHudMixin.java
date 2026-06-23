@@ -45,6 +45,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.hud.in_game.InGameHud;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.render.DeltaTracker;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
@@ -72,16 +73,11 @@ public abstract class InGameHudMixin {
     private MinecraftClient client;
 
     @Shadow
-    private int scaledWidth;
-    @Shadow
-    private int scaledHeight;
-
-    @Shadow
     protected abstract PlayerEntity getCameraPlayer();
 
     @Inject(method = "renderCrosshair", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;blendFuncSeparate(Lcom/mojang/blaze3d/platform/GlStateManager$SourceFactor;Lcom/mojang/blaze3d/platform/GlStateManager$DestFactor;Lcom/mojang/blaze3d/platform/GlStateManager$SourceFactor;Lcom/mojang/blaze3d/platform/GlStateManager$DestFactor;)V"))
-    private void colorCrosshair(GuiGraphics graphics, CallbackInfo ci) {
-        CrosshairRenderCallback.EVENT.invoker().onCrosshairRender(graphics, this.scaledWidth, this.scaledHeight);
+    private void colorCrosshair(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        CrosshairRenderCallback.EVENT.invoker().onCrosshairRender(graphics, graphics.getScaledWindowWidth(), graphics.getScaledWindowHeight());
     }
 
     @ModifyVariable(
@@ -100,36 +96,25 @@ public abstract class InGameHudMixin {
         return shouldRender;
     }
 
-    @ModifyVariable(
-        method = "renderStatusBars",
-        slice = @Slice(
-            // precise slice makes it more likely to detect errors from wrong variable index
-            from = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;getArmor()I"),
-            to = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/entity/player/PlayerEntity;getArmor()I", shift = At.Shift.AFTER)
-        ),
-        at = @At("STORE"),
-        index = 19 // there are too many ints in this method, so we just take the variable index from the bytecode
-    )
-    private int preventArmorRender(int armor) {
-        assert client.player != null;
-
-        if (RemnantComponent.get(client.player).isIncorporeal()) {
-            // Make everything that follows *invisible*
-            return 0;
+    // 1.21.1: armor rendering was extracted from renderStatusBars into the static renderArmorBar helper,
+    // so we cancel that whole helper when the player is incorporeal to hide the armor bar.
+    @Inject(method = "renderArmorBar", at = @At("HEAD"), cancellable = true)
+    private static void preventArmorRender(GuiGraphics graphics, PlayerEntity player, int x, int y, int z, int w, CallbackInfo ci) {
+        if (RemnantComponent.get(player).isIncorporeal()) {
+            // Make the armor bar *invisible*
+            ci.cancel();
         }
-
-        return armor;
     }
 
     @ModifyVariable(
         method = "renderStatusBars",
         slice = @Slice(
             // precise slice makes it more likely to detect errors from wrong variable index
-            from = @At(value = "FIELD", target = "Lnet/minecraft/entity/attribute/EntityAttributes;GENERIC_MAX_HEALTH:Lnet/minecraft/entity/attribute/EntityAttribute;"),
+            from = @At(value = "FIELD", target = "Lnet/minecraft/entity/attribute/EntityAttributes;GENERIC_MAX_HEALTH:Lnet/minecraft/registry/Holder;"),
             to = @At(value = "INVOKE", target = "Lnet/minecraft/entity/player/PlayerEntity;getAbsorptionAmount()F")
         ),
         at = @At(value = "STORE"),
-        index = 13 // there are too many ints in this method, so we just take the variable index from the bytecode
+        index = 11 // 1.21.1: maxHealth local shifted to slot 11
     )
     private float preventHealthRender(float maxHealth) {
         assert client.player != null;
@@ -147,7 +132,7 @@ public abstract class InGameHudMixin {
             to = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/MathHelper;ceil(F)I", ordinal = 2)
         ),
         at = @At(value = "STORE"),
-        index = 14 // there are too many ints in this method, so we just take the variable index from the bytecode
+        index = 12 // 1.21.1: absorption local shifted to slot 12
     )
     private int preventAbsorptionRender(int absorption) {
         assert client.player != null;
@@ -159,8 +144,8 @@ public abstract class InGameHudMixin {
 
     @ModifyVariable(
         method = "renderStatusBars",
-        at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/client/gui/hud/InGameHud;getHeartCount(Lnet/minecraft/entity/LivingEntity;)I"),
-        index = 22
+        at = @At(value = "INVOKE_ASSIGN", target = "Lnet/minecraft/client/gui/hud/in_game/InGameHud;getHeartCount(Lnet/minecraft/entity/LivingEntity;)I"),
+        index = 18
     )
     private int preventFoodRender(int mountHeartCount) {
         ClientPlayerEntity player = this.client.player;
@@ -180,7 +165,7 @@ public abstract class InGameHudMixin {
     @ModifyVariable(
         method = "renderStatusBars",
         at = @At(value = "CONSTANT", args = "stringValue=air"),
-        index = 22
+        index = 18
     )
     private int fixAirRender(int mountHeartCount) {
         if (skippedFood) return 0;

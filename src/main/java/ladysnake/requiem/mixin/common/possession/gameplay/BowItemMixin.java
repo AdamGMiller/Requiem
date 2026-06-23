@@ -80,7 +80,14 @@ public abstract class BowItemMixin extends RangedWeaponItem {
         return false;
     }
 
-    @ModifyVariable(method = "onStoppedUsing", ordinal = 0, at = @At("STORE"))
+    // NOTE(1.21.1): In 1.21 the bow was refactored so that arrow consumption/"infinity" handling and
+    // arrow-entity creation no longer happen in BowItem#onStoppedUsing. They moved into
+    // RangedWeaponItem#shootAll -> #getProjectile -> ArrowItem#createArrowEntity, and the vanilla
+    // Infinity enchantment was removed entirely. There is therefore no boolean local nor a
+    // ArrowItem#createArrow call left to target here. These injections are kept (as require = 0 no-ops)
+    // to preserve intent for a future reimplementation against the new RangedWeaponItem flow; the
+    // possessed-skeleton bow bonus (free arrows / skeleton arrow substitution) is currently inactive.
+    @ModifyVariable(method = "onStoppedUsing", ordinal = 0, at = @At("STORE"), require = 0)
     private boolean giveSkeletonInfinity(boolean infinity, ItemStack item, World world, LivingEntity user, int charge) {
         MobEntity possessed = PossessionComponent.getHost(user);
         if (requiem$consumeInfinityShot(item)) {
@@ -91,7 +98,7 @@ public abstract class BowItemMixin extends RangedWeaponItem {
         return infinity;
     }
 
-    @WrapOperation(method = "onStoppedUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ArrowItem;createArrow(Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/LivingEntity;)Lnet/minecraft/entity/projectile/PersistentProjectileEntity;"))
+    @WrapOperation(method = "onStoppedUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ArrowItem;createArrow(Lnet/minecraft/world/World;Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/LivingEntity;)Lnet/minecraft/entity/projectile/PersistentProjectileEntity;"), require = 0)
     private PersistentProjectileEntity useSkeletonArrow(ArrowItem instance, World world, ItemStack stack, LivingEntity shooter, Operation<PersistentProjectileEntity> original) {
         LivingEntity possessed = PossessionComponent.getHost(shooter);
         if (possessed instanceof ArrowShooter) {

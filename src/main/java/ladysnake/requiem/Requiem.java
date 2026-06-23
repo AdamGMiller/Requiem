@@ -60,6 +60,7 @@ import ladysnake.requiem.common.item.RequiemItems;
 import ladysnake.requiem.common.loot.RequiemLootTables;
 import ladysnake.requiem.common.network.RequiemNetworking;
 import ladysnake.requiem.common.network.ServerMessageHandling;
+import ladysnake.requiem.core.RequiemCoreNetworking;
 import ladysnake.requiem.common.particle.RequiemParticleTypes;
 import ladysnake.requiem.common.screen.RequiemScreenHandlers;
 import ladysnake.requiem.common.sound.RequiemSoundEvents;
@@ -110,8 +111,9 @@ public final class Requiem implements ModInitializer {
         RequiemStats.init();
         RequiemStatusEffects.init();
         RequiemStructures.init();
-        ServerMessageHandling.init();
+        RequiemCoreNetworking.registerPayloads();
         RequiemNetworking.registerPayloads();
+        ServerMessageHandling.init();
         ApiInitializer.discoverEntryPoints();
         Blabber.registerAction(id("remnant_choice"), RemnantChoiceDialogueAction.CODEC.fieldOf("value"));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> RequiemCommand.register(dispatcher));

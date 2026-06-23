@@ -35,6 +35,7 @@
 package ladysnake.requiem.mixin.common.possession.gameplay;
 
 import ladysnake.requiem.api.v1.possession.Possessable;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -45,7 +46,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Intrinsic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -102,9 +102,10 @@ public abstract class PandaEntityMixin extends AnimalEntity implements Possessab
         }
     }
 
-    @Intrinsic  // If someone else redefines this method, just let them do whatever
-    @Override
-    public EntityDimensions getDefaultDimensions(EntityPose pose) {
-        return super.getDefaultDimensions(pose).scaled(1, 1 + this.scaredAnimationProgress * 0.85f);
+    // Scale the panda's own default dimensions while it is scared (lying on its back). Using
+    // @ModifyReturnValue preserves PandaEntity's own getDefaultDimensions logic instead of replacing it.
+    @ModifyReturnValue(method = "getDefaultDimensions", at = @At("RETURN"))
+    private EntityDimensions scaleScaredDimensions(EntityDimensions original) {
+        return original.scaled(1, 1 + this.scaredAnimationProgress * 0.85f);
     }
 }

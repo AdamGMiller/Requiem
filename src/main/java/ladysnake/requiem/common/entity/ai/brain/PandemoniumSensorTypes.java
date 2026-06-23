@@ -38,6 +38,8 @@ import ladysnake.requiem.Requiem;
 import ladysnake.requiem.mixin.common.shell.ai.SensorTypeAccessor;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 
 import java.util.function.Supplier;
 
@@ -45,6 +47,6 @@ public final class PandemoniumSensorTypes {
     public static final SensorType<PlayerHostileSensor> CLOSEST_PLAYER_HOSTILE = register("player_hostile", PlayerHostileSensor::new);
 
     public static <U extends Sensor<?>> SensorType<U> register(String id, Supplier<U> supplier) {
-        return SensorTypeAccessor.pandemonium$register(Requiem.MOD_ID + ":" + id, supplier);
+        return Registry.register(Registries.SENSOR_TYPE, Requiem.id(id), SensorTypeAccessor.pandemonium$new(supplier));
     }
 }

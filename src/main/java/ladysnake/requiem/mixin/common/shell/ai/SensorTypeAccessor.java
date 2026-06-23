@@ -47,4 +47,12 @@ public interface SensorTypeAccessor {
     static <U extends Sensor<?>> SensorType<U> pandemonium$register(String id, Supplier<U> supplier) {
         throw new IllegalStateException("Untransformed mixin");
     }
+
+    // 1.21.1: vanilla SensorType.register(String) now uses Identifier.ofDefault (minecraft namespace),
+    // so it can no longer register sensors under a custom namespace. Expose the constructor instead and
+    // register via Registry.register with a proper namespaced Identifier (see PandemoniumSensorTypes).
+    @Invoker("<init>")
+    static <U extends Sensor<?>> SensorType<U> pandemonium$new(Supplier<U> supplier) {
+        throw new IllegalStateException("Untransformed mixin");
+    }
 }

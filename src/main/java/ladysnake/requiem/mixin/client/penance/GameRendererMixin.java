@@ -38,6 +38,7 @@ import ladysnake.requiem.client.RequiemClient;
 import ladysnake.requiem.common.entity.effect.PenanceComponent;
 import ladysnake.requiem.common.entity.effect.RequiemStatusEffects;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.DeltaTracker;
 import net.minecraft.client.render.GameRenderer;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
@@ -54,8 +55,9 @@ public abstract class GameRendererMixin {
     private MinecraftClient client;
 
     @Inject(method = "render", at = @At(value = "FIELD", opcode = Opcodes.GETFIELD, target = "Lnet/minecraft/client/network/ClientPlayerEntity;lastScreenSwirlIntensity:F"))
-    private void renderPenanceOverlay(float tickDelta, long startTime, boolean tick, CallbackInfo ci) {
+    private void renderPenanceOverlay(DeltaTracker deltaTracker, boolean tick, CallbackInfo ci) {
         assert this.client.player != null;
+        float tickDelta = deltaTracker.getTickDelta(true);
         float f = PenanceComponent.KEY.get(this.client.player).getOverlayStrength(tickDelta);
         if (f > 0.0F) {
             RequiemClient.instance().fxRenderer().renderPenanceOverlay(RequiemStatusEffects.PENANCE.value().getColor(), f);

@@ -83,7 +83,15 @@ public abstract class CrossbowItemMixin extends RangedWeaponItem {
         return false;
     }
 
-    @ModifyVariable(method = "loadProjectiles", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
+    // NOTE(1.21.1): The crossbow was refactored alongside the bow. Arrow consumption/"infinity" no
+    // longer flows through a boolean local in loadProjectiles (which now just builds a
+    // ChargedProjectilesComponent), and the old static shoot(World, LivingEntity, Hand, ...) that
+    // carried the creative/pickup flag was replaced by shoot(LivingEntity, ProjectileEntity, int, ...)
+    // with pickup handling moved into RangedWeaponItem#getProjectile -> ArrowItem#createArrowEntity.
+    // The vanilla Infinity enchantment was also removed. Both injections below are kept as require = 0
+    // no-ops to preserve intent for a future reimplementation against the new pipeline; the
+    // possessed-crossbow-user free-arrow / non-pickupable-bolt behaviour is currently inactive.
+    @ModifyVariable(method = "loadProjectiles", at = @At(value = "STORE", ordinal = 0), ordinal = 0, require = 0)
     private static boolean giveCrossbowInfinity(boolean creative, LivingEntity shooter, ItemStack crossbow) {
         if (!creative) {
             MobEntity possessed = PossessionComponent.getHost(shooter);
@@ -99,13 +107,12 @@ public abstract class CrossbowItemMixin extends RangedWeaponItem {
         return creative;
     }
 
-    @ModifyVariable(method = "shoot", at = @At("HEAD"), ordinal = 0, argsOnly = true)
-    private static boolean preventBoltPickup(boolean creative, World world, LivingEntity shooter, Hand hand, ItemStack crossbow, ItemStack projectile, float soundPitch, boolean creative2, float speed, float divergence, float simulated) {
-        if (!world.isClient && simulated == 0) {
-            if (requiem$consumeInfinityShot(crossbow)) {
-                return true;
-            }
-        }
+    @ModifyVariable(method = "shoot", at = @At("HEAD"), ordinal = 0, argsOnly = true, require = 0)
+    private static boolean preventBoltPickup(boolean creative) {
+        // Original 1.20.1 logic (kept for reference); the new shoot(LivingEntity, ProjectileEntity, ...)
+        // no longer exposes the creative/pickup boolean, so this is an inert no-op (require = 0):
+        //   if (!world.isClient && simulated == 0 && requiem$consumeInfinityShot(crossbow)) return true;
+        //   return creative;
         return creative;
     }
 }

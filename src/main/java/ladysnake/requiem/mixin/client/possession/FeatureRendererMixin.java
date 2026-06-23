@@ -55,7 +55,7 @@ public abstract class FeatureRendererMixin {
     private static boolean goZoom;
 
     @Inject(method = "renderModel", at = @At("HEAD"))
-    private static <T extends LivingEntity> void captureEntity(EntityModel<T> model, Identifier texture, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, T entity, float red, float green, float blue, CallbackInfo ci) {
+    private static <T extends LivingEntity> void captureEntity(EntityModel<T> model, Identifier texture, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, T entity, int color, CallbackInfo ci) {
         goZoom = entity == RequiemClient.instance().fxRenderer().getAnimationEntity();
     }
 

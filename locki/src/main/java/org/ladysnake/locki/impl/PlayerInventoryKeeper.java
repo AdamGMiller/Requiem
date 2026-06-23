@@ -140,7 +140,7 @@ public class PlayerInventoryKeeper extends InventoryKeeperBase implements AutoSy
     @Override
     protected boolean propagateChange(InventoryNode invNode, InventoryLock lock, boolean locking) {
         if (super.propagateChange(invNode, lock, locking)) {
-            LockiComponents.INVENTORY_KEEPER.sync(this.player);
+            InventoryKeeperBase.KEY.sync(this.player);
             return true;
         }
         return false;

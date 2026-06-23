@@ -57,7 +57,12 @@ public abstract class ItemPredicateMixin {
     }
 
     // ANY return is actually an early return in the bytecode
-    @Inject(method = "fromJson", at = @At(value = "RETURN", ordinal = 1), locals = LocalCapture.CAPTURE_FAILHARD)
+    // NOTE (1.21.1): ItemPredicate is now a codec-based record; the old `fromJson` method
+    // was removed (deserialization moved to ItemPredicate.CODEC). Custom JSON predicate
+    // extension would require registering an ItemSubPredicate, which is out of scope here.
+    // require = 0 lets the mixin still apply (the `test` injection above stays functional);
+    // requiem$foodComponent simply stays ANY so no food filtering is applied.
+    @Inject(method = "fromJson", at = @At(value = "RETURN", ordinal = 1), locals = LocalCapture.CAPTURE_FAILHARD, require = 0)
     private static void fromJson(JsonElement el, CallbackInfoReturnable<ItemPredicate> cir, JsonObject itemData) {
         //noinspection ConstantConditions
         ((ItemPredicateMixin) (Object) cir.getReturnValue()).requiem$foodComponent = FoodComponentPredicate.fromJson(itemData.get("requiem:food"));

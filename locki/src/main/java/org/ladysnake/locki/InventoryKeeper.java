@@ -19,7 +19,7 @@ package org.ladysnake.locki;
 
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import org.ladysnake.locki.impl.LockiComponents;
+import org.ladysnake.locki.impl.InventoryKeeperBase;
 
 import java.util.Set;
 
@@ -31,7 +31,7 @@ public interface InventoryKeeper {
      * @return the {@link InventoryKeeper} managing locks on {@code player}'s inventory
      */
     static InventoryKeeper get(PlayerEntity player) {
-        return LockiComponents.INVENTORY_KEEPER.get(player);
+        return InventoryKeeperBase.KEY.get(player);
     }
 
     /**

@@ -122,12 +122,12 @@ public abstract class InventoryScreenMixin extends AbstractInventoryScreen<Playe
         return name;
     }
 
-    @Inject(method = "drawBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/entity/LivingEntity;)V"))
+    @Inject(method = "drawBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V"))
     private void scissorEntity(GuiGraphics graphics, float delta, int mouseX, int mouseY, CallbackInfo ci) {
         InventoryLimiter.instance().getInventoryShape(requiem$player).setupEntityCrop(this.x, this.y);
     }
 
-    @Inject(method = "drawBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/entity/LivingEntity;)V", shift = At.Shift.AFTER))
+    @Inject(method = "drawBackground", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V", shift = At.Shift.AFTER))
     private void disableScissor(GuiGraphics graphics, float delta, int mouseX, int mouseY, CallbackInfo ci) {
         InventoryLimiter.instance().getInventoryShape(requiem$player).tearDownEntityCrop();
     }
@@ -174,28 +174,50 @@ public abstract class InventoryScreenMixin extends AbstractInventoryScreen<Playe
         }
     }
 
+    // In 1.21.1, drawEntity takes a bounding box (x1, y1, x2, y2) instead of a single (x, y) anchor,
+    // followed by size, a scale float, then the mouse look coordinates. To translate the rendered
+    // entity we shift both horizontal box edges (index 1 & 3) and both vertical edges (index 2 & 4),
+    // and shift the mouse look coordinates (index 7 & 8) by the same amount to keep the head tracking.
     @ModifyArg(
         method = "drawBackground",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/entity/LivingEntity;)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V"),
         index = 1
     )
-    private int shiftPossessedEntityX(int x) {
+    private int shiftPossessedEntityX1(int x) {
         return (int) InventoryLimiter.instance().getInventoryShape(requiem$player).shiftEntityX(x);
     }
 
     @ModifyArg(
         method = "drawBackground",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/entity/LivingEntity;)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V"),
+        index = 3
+    )
+    private int shiftPossessedEntityX2(int x) {
+        return (int) InventoryLimiter.instance().getInventoryShape(requiem$player).shiftEntityX(x);
+    }
+
+    @ModifyArg(
+        method = "drawBackground",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V"),
         index = 2
     )
-    private int shiftPossessedEntityY(int y) {
+    private int shiftPossessedEntityY1(int y) {
         return (int) InventoryLimiter.instance().getInventoryShape(requiem$player).shiftEntityY(y);
     }
 
     @ModifyArg(
         method = "drawBackground",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/entity/LivingEntity;)V"),
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V"),
         index = 4
+    )
+    private int shiftPossessedEntityY2(int y) {
+        return (int) InventoryLimiter.instance().getInventoryShape(requiem$player).shiftEntityY(y);
+    }
+
+    @ModifyArg(
+        method = "drawBackground",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V"),
+        index = 7
     )
     private float shiftPossessedEntityLookX(float x) {
         return InventoryLimiter.instance().getInventoryShape(requiem$player).shiftEntityX(x);
@@ -203,8 +225,8 @@ public abstract class InventoryScreenMixin extends AbstractInventoryScreen<Playe
 
     @ModifyArg(
         method = "drawBackground",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIFFLnet/minecraft/entity/LivingEntity;)V"),
-        index = 5
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screen/ingame/InventoryScreen;drawEntity(Lnet/minecraft/client/gui/GuiGraphics;IIIIIFFFLnet/minecraft/entity/LivingEntity;)V"),
+        index = 8
     )
     private float shiftPossessedEntityLookY(float y) {
         return InventoryLimiter.instance().getInventoryShape(requiem$player).shiftEntityY(y);

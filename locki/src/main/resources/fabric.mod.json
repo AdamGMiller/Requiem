@@ -42,6 +42,9 @@
     "cardinal-components-entity": "*"
   },
   "custom": {
+    "cardinal-components": [
+      "locki:inventory_keeper"
+    ],
     "loom:injected_interfaces": {
       "net/minecraft/class_1661": [
         "org/ladysnake/locki/InventoryKeeper"

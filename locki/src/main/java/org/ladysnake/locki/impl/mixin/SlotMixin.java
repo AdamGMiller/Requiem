@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import org.ladysnake.locki.DefaultInventoryNodes;
 import org.ladysnake.locki.InventoryKeeper;
 import org.ladysnake.locki.impl.LockableSlot;
-import org.ladysnake.locki.impl.LockiComponents;
+import org.ladysnake.locki.impl.InventoryKeeperBase;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -50,11 +50,11 @@ public abstract class SlotMixin implements LockableSlot {
     @Inject(method = "<init>", at = @At("RETURN"))
     private void constructor(Inventory inventory, int index, int x, int y, CallbackInfo ci) {
         if (inventory instanceof PlayerInventory) {
-            this.locki$keeper = LockiComponents.INVENTORY_KEEPER.maybeGet(((PlayerInventory) inventory).player).orElse(null);
+            this.locki$keeper = InventoryKeeperBase.KEY.maybeGet(((PlayerInventory) inventory).player).orElse(null);
         } else if (inventory instanceof CraftingInventory) {
             ScreenHandler handler = ((CraftingInventoryAccessor) inventory).locki$getHandler();
             if (handler instanceof PlayerScreenHandlerAccessor) {
-                this.locki$keeper = LockiComponents.INVENTORY_KEEPER.maybeGet(((PlayerScreenHandlerAccessor) handler).getOwner()).orElse(null);
+                this.locki$keeper = InventoryKeeperBase.KEY.maybeGet(((PlayerScreenHandlerAccessor) handler).getOwner()).orElse(null);
                 this.locki$craftingSlot = true;
             }
         }

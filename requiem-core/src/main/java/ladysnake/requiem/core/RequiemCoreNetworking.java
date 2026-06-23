@@ -36,6 +36,7 @@ package ladysnake.requiem.core;
 
 import ladysnake.requiem.api.v1.entity.ability.AbilityType;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
@@ -94,6 +95,12 @@ public final class RequiemCoreNetworking {
         public CustomPayload.Id<? extends CustomPayload> getId() {
             return ID;
         }
+    }
+
+    public static void registerPayloads() {
+        PayloadTypeRegistry.playC2S().register(DirectAbilityPayload.ID, DirectAbilityPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(HuggingWallPayload.ID, HuggingWallPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(ConsumeResurrectionItemPayload.ID, ConsumeResurrectionItemPayload.CODEC);
     }
 
     public static void sendAbilityUseMessage(AbilityType type, Entity entity) {

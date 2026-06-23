@@ -41,6 +41,7 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.WitchEntity;
 import net.minecraft.item.Items;
 import net.minecraft.potion.Potion;
+import net.minecraft.registry.Holder;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -77,7 +78,7 @@ public abstract class WitchEntityMixin extends HostileEntity {
 
     @Nullable
     @ModifyVariable(method = "tickMovement", ordinal = 0, at = @At("STORE"))
-    private Potion preventPotionOverride(final Potion selectedPotion) {
+    private Holder<Potion> preventPotionOverride(final Holder<Potion> selectedPotion) {
         if (EntityAiToggle.isAiDisabled(this) && !ItemUtil.isWaterBottle(this.getMainHandStack())) {
             return null;
         }

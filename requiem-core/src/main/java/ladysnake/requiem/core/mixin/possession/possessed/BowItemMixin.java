@@ -72,10 +72,8 @@ public abstract class BowItemMixin extends RangedWeaponItem {
     @Inject(
             method = "onStoppedUsing",
             at = @At(
-                    value = "FIELD",
-                    opcode = Opcodes.GETFIELD,
-                    target = "Lnet/minecraft/entity/player/PlayerAbilities;creativeMode:Z",
-                    ordinal = 0
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/item/BowItem;shootAll(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/LivingEntity;Lnet/minecraft/util/Hand;Lnet/minecraft/item/ItemStack;Ljava/util/List;FFZLnet/minecraft/entity/LivingEntity;)V"
             )
     )
     private void setCurrentUser(ItemStack item, World world, LivingEntity user, int charge, CallbackInfo ci) {

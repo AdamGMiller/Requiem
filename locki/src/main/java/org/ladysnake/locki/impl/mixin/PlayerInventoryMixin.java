@@ -26,7 +26,7 @@ import org.ladysnake.locki.DefaultInventoryNodes;
 import org.ladysnake.locki.InventoryKeeper;
 import org.ladysnake.locki.InventoryLock;
 import org.ladysnake.locki.InventoryNode;
-import org.ladysnake.locki.impl.LockiComponents;
+import org.ladysnake.locki.impl.InventoryKeeperBase;
 import org.ladysnake.locki.impl.PlayerInventoryKeeper;
 import org.objectweb.asm.Opcodes;
 import net.fabricmc.api.EnvType;
@@ -109,7 +109,7 @@ public abstract class PlayerInventoryMixin implements InventoryKeeper {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void constructor(PlayerEntity player, CallbackInfo ci) {
-        this.locki$keeper = LockiComponents.INVENTORY_KEEPER.maybeGet(player).orElse(null);
+        this.locki$keeper = InventoryKeeperBase.KEY.maybeGet(player).orElse(null);
     }
 
     @Environment(EnvType.CLIENT)

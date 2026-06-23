@@ -58,7 +58,7 @@ public abstract class LocationPredicateMixin {
     /**
      * For... reasons, we run tests on clients with a null server world. This does not work well with {@code LocationPredicate}s, so we skip all the world checks.
      */
-    @Inject(method = "test", at = @At(value = "FIELD", target = "Lnet/minecraft/predicate/entity/LocationPredicate;dimension:Lnet/minecraft/registry/RegistryKey;", ordinal = 0), cancellable = true)
+    @Inject(method = "test", at = @At(value = "FIELD", target = "Lnet/minecraft/predicate/entity/LocationPredicate;dimension:Ljava/util/Optional;", ordinal = 0), cancellable = true)
     private void cancelTestOnClients(@Nullable ServerWorld world, double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
         if (world == null) cir.setReturnValue(true);
     }
@@ -75,7 +75,11 @@ public abstract class LocationPredicateMixin {
     }
 
     // ANY return is actually an early return in the bytecode
-    @Inject(method = "fromJson", at = @At(value = "RETURN", ordinal = 1), locals = LocalCapture.CAPTURE_FAILSOFT)
+    // NOTE (1.21.1): LocationPredicate is now codec-based; the old `fromJson` method was
+    // removed. Custom JSON predicate keys (requiem:biome_tag) can no longer be injected
+    // this way without a codec extension (out of scope). require = 0 keeps the mixin (and
+    // the `test` injections above) applying; requiem$biomeTag stays null (no extra filtering).
+    @Inject(method = "fromJson", at = @At(value = "RETURN", ordinal = 1), locals = LocalCapture.CAPTURE_FAILSOFT, require = 0)
     private static void fromJson(JsonElement json, CallbackInfoReturnable<LocationPredicate> cir, JsonObject locationData) {
         JsonElement biomeCategory;
         if (locationData.has("requiem:biome_tag")) {

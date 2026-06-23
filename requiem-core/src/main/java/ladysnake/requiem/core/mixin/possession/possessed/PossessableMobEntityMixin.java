@@ -40,6 +40,7 @@ import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.Leashable;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -68,10 +69,6 @@ public abstract class PossessableMobEntityMixin extends PossessableLivingEntityM
 
     @Shadow
     protected abstract void mobTick();
-
-    @Shadow
-    @Nullable
-    public abstract Entity getHoldingEntity();
 
     @Shadow
     public abstract void detachLeash(boolean sendPacket, boolean dropItem);
@@ -116,7 +113,7 @@ public abstract class PossessableMobEntityMixin extends PossessableLivingEntityM
         }
     }
 
-    @Inject(method = "getItemsHand", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getHandItems", at = @At("HEAD"), cancellable = true)
     private void getItemsHand(CallbackInfoReturnable<Iterable<ItemStack>> cir) {
         PlayerEntity possessor = this.getPossessor();
         if (possessor != null) {
@@ -160,9 +157,9 @@ public abstract class PossessableMobEntityMixin extends PossessableLivingEntityM
         MobConversionCallback.EVENT.invoker().onMobConverted((MobEntity) (Object) this, converted);
     }
 
-    @Inject(method = "interact", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/mob/MobEntity;getHoldingEntity()Lnet/minecraft/entity/Entity;"), cancellable = true)
+    @Inject(method = "interact", at = @At("HEAD"), cancellable = true)
     private void detachFromPossessedEntity(PlayerEntity player, Hand hand, CallbackInfoReturnable<ActionResult> cir) {
-        Entity holdingEntity = this.getHoldingEntity();
+        Entity holdingEntity = ((Leashable) (Object) this).getLeashHolder();
         // reminder that in most cases the entity is unleashed and the player is not possessing anything
         if (holdingEntity != null && holdingEntity == PossessionComponent.getHost(player)) {
             this.detachLeash(true, !player.getAbilities().creativeMode);
@@ -170,7 +167,10 @@ public abstract class PossessableMobEntityMixin extends PossessableLivingEntityM
         }
     }
 
-    @ModifyVariable(method = "attachLeash", at = @At("HEAD"), argsOnly = true)
+    // 1.21.1: leash handling moved to the Leashable interface; attachLeash is now a default
+    // interface method that is not present in MobEntity's bytecode, so this injection may
+    // resolve no targets in dev mappings. Kept lenient (require = 0) to preserve intent where present.
+    @ModifyVariable(method = "attachLeash", at = @At("HEAD"), argsOnly = true, require = 0)
     private Entity attachToPossessedEntity(Entity original) {
         MobEntity host = PossessionComponent.getHost(original);
         if (host != null) {

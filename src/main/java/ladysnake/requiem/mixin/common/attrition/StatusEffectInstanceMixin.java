@@ -38,6 +38,7 @@ import ladysnake.requiem.api.v1.remnant.StickyStatusEffect;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.registry.Holder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,14 +48,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(StatusEffectInstance.class)
 public abstract class StatusEffectInstanceMixin {
     @Shadow
-    public abstract StatusEffect getEffectType();
+    public abstract Holder<StatusEffect> getEffectType();
 
     @Shadow
     private int duration;
 
     @Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/effect/StatusEffectInstance;updateDuration()I"))
     private void preventSoulboundCountdown(LivingEntity livingEntity, Runnable r, CallbackInfoReturnable<Boolean> cir) {
-        if (this.getEffectType() instanceof StickyStatusEffect sticky && sticky.shouldFreezeDuration(livingEntity)) {
+        if (this.getEffectType().value() instanceof StickyStatusEffect sticky && sticky.shouldFreezeDuration(livingEntity)) {
             this.duration++; // revert the duration decrement
         }
     }

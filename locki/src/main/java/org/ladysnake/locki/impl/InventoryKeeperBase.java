@@ -26,6 +26,8 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.HolderLookup;
 import net.minecraft.util.Identifier;
 import org.ladysnake.cca.api.v3.component.Component;
+import org.ladysnake.cca.api.v3.component.ComponentKey;
+import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import org.ladysnake.locki.InventoryKeeper;
 import org.ladysnake.locki.InventoryLock;
 import org.ladysnake.locki.InventoryNode;
@@ -38,6 +40,12 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 public class InventoryKeeperBase implements Component, InventoryKeeper {
+    // NOTE (1.21.1 / CCA 6.x): component ids must be statically declared in fabric.mod.json
+    // under "custom"."cardinal-components" (see locki's fabric.mod.json) so CcaBootstrap can
+    // generate the key class; otherwise getOrCreate throws "was not registered". The key is
+    // kept in the component class (mirroring Requiem's pattern) rather than in the
+    // EntityComponentInitializer, so it is not force-loaded during CCA's entrypoint scan.
+    public static final ComponentKey<InventoryKeeperBase> KEY = ComponentRegistry.getOrCreate(Locki.id("inventory_keeper"), InventoryKeeperBase.class);
 
     private final Map<InventoryNode, Reference2BooleanMap<InventoryLock>> locks = new TreeMap<>();
     protected final Map<InventoryNode, BitSet> cache = new Reference2ObjectOpenHashMap<>();

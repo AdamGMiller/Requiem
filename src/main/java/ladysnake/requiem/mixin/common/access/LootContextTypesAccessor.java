@@ -34,9 +34,12 @@
  */
 package ladysnake.requiem.mixin.common.access;
 
+import com.google.common.collect.BiMap;
 import net.minecraft.loot.context.LootContextType;
 import net.minecraft.loot.context.LootContextTypes;
+import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
 import java.util.function.Consumer;
@@ -45,6 +48,11 @@ import java.util.function.Consumer;
 public interface LootContextTypesAccessor {
     @Invoker("register")
     static LootContextType requiem$register(String name, Consumer<LootContextType.Builder> type) {
+        throw new IllegalStateException("Mixin not transformed");
+    }
+
+    @Accessor("MAP")
+    static BiMap<Identifier, LootContextType> requiem$getMap() {
         throw new IllegalStateException("Mixin not transformed");
     }
 }

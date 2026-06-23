@@ -62,7 +62,7 @@ public abstract class LivingEntityMixin extends EntityMixin implements Possessab
     @Inject(method = "damage",
         slice = @Slice(
             from = @At(value = "INVOKE", target = "Lnet/minecraft/server/network/ServerPlayerEntity;increaseStat(Lnet/minecraft/util/Identifier;I)V"),
-            to = @At(value = "INVOKE", target = "Lnet/minecraft/advancement/criterion/PlayerHurtEntityCriterion;trigger(Lnet/minecraft/server/network/ServerPlayerEntity;Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/damage/DamageSource;FFZ)V")),
+            to = @At(value = "INVOKE", target = "Lnet/minecraft/advancement/criterion/PlayerHurtEntityCriterionTrigger;trigger(Lnet/minecraft/server/network/ServerPlayerEntity;Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/damage/DamageSource;FFZ)V")),
         at = @At(value = "JUMP", opcode = Opcodes.IFEQ),
         locals = LocalCapture.CAPTURE_FAILSOFT,
         allow = 1
@@ -76,7 +76,7 @@ public abstract class LivingEntityMixin extends EntityMixin implements Possessab
         }
     }
 
-    @Inject(method = "onDeath", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;drop(Lnet/minecraft/entity/damage/DamageSource;)V", shift = At.Shift.AFTER))
+    @Inject(method = "onDeath", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;drop(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/damage/DamageSource;)V", shift = At.Shift.AFTER))
     private void onDeath(DamageSource deathCause, CallbackInfo ci) {
         if (!this.isBeingPossessed() && this.requiem$previousPossessorUuid != null) {
             PlayerEntity previousPossessor = this.getWorld().getPlayerByUuid(this.requiem$previousPossessorUuid);

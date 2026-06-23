@@ -37,14 +37,18 @@ package ladysnake.requiem.core.mixin.possession.possessor;
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.PotionItem;
+import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(PotionItem.class)
 public abstract class PotionItemMixin {
-    @ModifyArg(method = "finishUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/effect/StatusEffect;applyInstantEffect(Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/LivingEntity;ID)V"))
-    private LivingEntity targetPossessedEntity(LivingEntity entity) {
+    // In 1.21.1, finishUsing applies effects through PotionContentsComponent#forEachEffect, so the
+    // StatusEffect#applyInstantEffect call now lives in the synthetic lambda (method_57389) passed to it.
+    @Dynamic("Lambda passed to PotionContentsComponent#forEachEffect in finishUsing")
+    @ModifyArg(method = "method_57389", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/effect/StatusEffect;applyInstantEffect(Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/Entity;Lnet/minecraft/entity/LivingEntity;ID)V"))
+    private static LivingEntity targetPossessedEntity(LivingEntity entity) {
         LivingEntity possessed = PossessionComponent.getHost(entity);
         if (possessed != null) {
             return possessed;

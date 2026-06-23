@@ -57,10 +57,15 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity {
     }
 
     /**
-     * This method is called in the constructor, but requires loaded chunks.
-     * So when a fake player is being loaded, it may result in a deadlock.
+     * In 1.20.1 this guarded against a deadlock: ServerPlayerEntity#moveToSpawn was called from the
+     * constructor and could load chunks while a fake player was being loaded.
+     * NOTE(1.21.1): moveToSpawn no longer exists as a standalone method - the spawn positioning was
+     * inlined directly into the ServerPlayerEntity constructor (ServerWorld#getSpawnPos +
+     * refreshPositionAndAngles, which no longer force-load chunks). There is therefore no method to
+     * cancel; this injection is kept as a require = 0 no-op. Fake players are repositioned explicitly
+     * by Automatone after construction.
      */
-    @Inject(method = "moveToSpawn", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "moveToSpawn", at = @At("HEAD"), cancellable = true, require = 0)
     private void cancelMoveToSpawn(ServerWorld world, CallbackInfo ci) {
         if (this instanceof AutomatoneFakePlayer) {
             ci.cancel();

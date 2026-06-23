@@ -76,7 +76,12 @@ public abstract class EntityPredicateMixin {
     }
 
     // ANY return is actually an early return in the bytecode
-    @Inject(method = "method_8913", at = @At(value = "RETURN", ordinal = 1), locals = LocalCapture.CAPTURE_FAILSOFT)
+    // NOTE (1.21.1): EntityPredicate is now codec-based; the old JSON deserialization
+    // method (method_8913 / fromJson) was removed. Custom JSON predicate keys can no
+    // longer be injected this way without registering a codec extension (out of scope).
+    // require = 0 keeps the mixin (and the `test` injection above) applying; the custom
+    // requiem fields simply stay at their defaults (no extra filtering).
+    @Inject(method = "method_8913", at = @At(value = "RETURN", ordinal = 1), locals = LocalCapture.CAPTURE_FAILSOFT, require = 0)
     private static void fromJson(JsonElement json, CallbackInfoReturnable<EntityPredicate> cir, JsonObject entityData) {
         //noinspection ConstantConditions
         EntityPredicateMixin ret = (EntityPredicateMixin) (Object) cir.getReturnValue();

@@ -30,6 +30,14 @@
   "mixins": [
     "mixins.automatone.json"
   ],
+  "custom": {
+    "cardinal-components": [
+      "automatone:core",
+      "automatone:controller",
+      "automatone:selection_manager",
+      "automatone:world_data_provider"
+    ]
+  },
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",

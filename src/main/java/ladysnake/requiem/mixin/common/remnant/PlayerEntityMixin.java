@@ -63,7 +63,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements RequiemP
     /* Implementation of RequiemPlayer */
 
     @Shadow @Final private PlayerAbilities abilities;
-    private static final EntityDimensions REQUIEM$SOUL_SNEAKING_SIZE = EntityDimensions.changing(0.6f, 0.6f);
+    private static final EntityDimensions REQUIEM$SOUL_SNEAKING_SIZE = EntityDimensions.changing(0.6f, 0.6f).withEyeHeight(0.4f);
 
     @Inject(method = "createAttributes", at = @At("RETURN"))
     private static void addSoulOffenseAttribute(CallbackInfoReturnable<DefaultAttributeContainer.Builder> cir) {
@@ -113,18 +113,10 @@ public abstract class PlayerEntityMixin extends LivingEntity implements RequiemP
      * Players' sizes are hardcoded in an immutable enum map.
      * This injection makes souls smaller when sneaking.
      */
-    @Inject(method = "getDimensions", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getDefaultDimensions", at = @At("HEAD"), cancellable = true)
     private void adjustSize(EntityPose pose, CallbackInfoReturnable<EntityDimensions> cir) {
         if (RemnantComponent.KEY.get(this).isIncorporeal() && pose == EntityPose.CROUCHING) {
             cir.setReturnValue(REQUIEM$SOUL_SNEAKING_SIZE);
-        }
-    }
-
-    // 1.27 is the sneaking eye height
-    @Inject(method = "getActiveEyeHeight", at = @At(value = "CONSTANT", args = "floatValue=1.27"), cancellable = true)
-    private void adjustSoulSneakingEyeHeight(EntityPose pose, EntityDimensions size, CallbackInfoReturnable<Float> cir) {
-        if (RemnantComponent.KEY.get(this).isIncorporeal()) {
-            cir.setReturnValue(0.4f);
         }
     }
 

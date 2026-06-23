@@ -74,8 +74,8 @@ public abstract class ItemStackMixin implements OverridableItemStack {
         this.requiem$overriddenUseTime = useTime;
     }
 
-    @Inject(method = "getMaxUseTime", at = @At("HEAD"), cancellable = true)
-    private void overrideMaxUseTime(CallbackInfoReturnable<Integer> cir) {
+    @Inject(method = "getUseTicks", at = @At("HEAD"), cancellable = true)
+    private void overrideMaxUseTime(LivingEntity user, CallbackInfoReturnable<Integer> cir) {
         if (this.requiem$overriddenUseTime != null) cir.setReturnValue(this.requiem$overriddenUseTime);
     }
 

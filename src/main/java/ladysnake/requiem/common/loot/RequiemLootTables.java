@@ -58,8 +58,8 @@ import net.minecraft.registry.Registry;
 import java.util.regex.Pattern;
 
 public final class RequiemLootTables {
-    public static final LootContextType POSSESSION = LootContextTypesAccessor.requiem$register(
-        "requiem:possession",
+    public static final LootContextType POSSESSION = registerContextType(
+        "possession",
         builder -> builder.require(LootContextParameters.THIS_ENTITY).require(LootContextParameters.ORIGIN)
     );
     public static final LootConditionType BOUND_SHELL_CONDITION = new LootConditionType(BoundShellLootCondition.CODEC);
@@ -72,6 +72,17 @@ public final class RequiemLootTables {
     public static final float HUMANITY_CHANCE = 0.7f;
     /** The chance that a humanity book gets level I enchant */
     public static final double BASIC_HUMANITY_CHANCE = 0.9;
+
+    // 1.21.1: LootContextTypes.register(String) now uses Identifier.ofDefault (minecraft
+    // namespace), so it cannot register a namespaced id. Build the type and insert it into
+    // the vanilla MAP directly under a proper requiem-namespaced Identifier.
+    private static LootContextType registerContextType(String path, java.util.function.Consumer<LootContextType.Builder> consumer) {
+        LootContextType.Builder builder = new LootContextType.Builder();
+        consumer.accept(builder);
+        LootContextType type = builder.build();
+        LootContextTypesAccessor.requiem$getMap().put(Requiem.id(path), type);
+        return type;
+    }
 
     public static void init() {
         Registry.register(Registries.LOOT_CONDITION_TYPE, Requiem.id("rift_mortician"), RIFT_MORTICIAN_CONDITION);

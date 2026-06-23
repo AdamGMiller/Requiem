@@ -114,7 +114,7 @@ public abstract class PossessorPlayerEntityMixin extends PossessorLivingEntityMi
      * Players' sizes are hardcoded in an immutable enum map.
      * This injection delegates the call to the possessed entity, if any.
      */
-    @Inject(method = "getDimensions", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getDefaultDimensions", at = @At("HEAD"), cancellable = true)
     private void adjustSize(EntityPose pose, CallbackInfoReturnable<EntityDimensions> cir) {
         Entity possessedEntity = PossessionComponent.KEY.get(this).getHost();
         if (possessedEntity != null) {
@@ -226,17 +226,6 @@ public abstract class PossessorPlayerEntityMixin extends PossessorLivingEntityMi
         MobEntity possessedEntity = PossessionComponent.KEY.get(this).getHost();
         if (possessedEntity != null) {
             cir.setReturnValue(possessedEntity.canWalkOnFluid(fluid));
-        }
-    }
-
-    @Inject(method = "getActiveEyeHeight", at = @At("HEAD"), cancellable = true)
-    private void adjustEyeHeight(EntityPose pose, EntityDimensions size, CallbackInfoReturnable<Float> cir) {
-        // This method can be called in the Entity constructor, before CCA is initialized
-        if (((ComponentProvider)this).getComponentContainer() != null) {
-            @SuppressWarnings("ConstantConditions") LivingEntity possessed = PossessionComponent.getHost((Entity) (Object) this);
-            if (possessed != null) {
-                cir.setReturnValue(possessed.getEyeHeight(pose));
-            }
         }
     }
 

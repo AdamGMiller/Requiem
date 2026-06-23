@@ -17,18 +17,13 @@
  */
 package org.ladysnake.locki.impl;
 
-import org.ladysnake.cca.api.v3.component.ComponentKey;
-import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import org.ladysnake.cca.api.v3.entity.EntityComponentFactoryRegistry;
 import org.ladysnake.cca.api.v3.entity.EntityComponentInitializer;
 import org.ladysnake.cca.api.v3.entity.RespawnCopyStrategy;
-import org.ladysnake.locki.Locki;
 
 public final class LockiComponents implements EntityComponentInitializer {
-    public static final ComponentKey<InventoryKeeperBase> INVENTORY_KEEPER = ComponentRegistry.getOrCreate(Locki.id("inventory_keeper"), InventoryKeeperBase.class);
-
     @Override
     public void registerEntityComponentFactories(EntityComponentFactoryRegistry registry) {
-        registry.registerForPlayers(INVENTORY_KEEPER, PlayerInventoryKeeper::new, RespawnCopyStrategy.ALWAYS_COPY);
+        registry.registerForPlayers(InventoryKeeperBase.KEY, PlayerInventoryKeeper::new, RespawnCopyStrategy.ALWAYS_COPY);
     }
 }
