@@ -38,6 +38,7 @@ import ladysnake.requiem.api.v1.event.minecraft.PlayerRespawnCallback;
 import ladysnake.requiem.api.v1.event.minecraft.PrepareRespawnCallback;
 import ladysnake.requiem.api.v1.event.minecraft.SyncServerResourcesCallback;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.ConnectedClientData;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -48,13 +49,10 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
-
-import static org.spongepowered.asm.mixin.injection.At.Shift.AFTER;
 
 @Mixin(PlayerManager.class)
 public abstract class PlayerManagerMixin {
@@ -62,12 +60,12 @@ public abstract class PlayerManagerMixin {
 
     @Shadow @Final private List<ServerPlayerEntity> players;
 
-    @Inject(method = "onPlayerConnect", at = @At(value = "NEW", target = "net/minecraft/network/packet/s2c/play/TagsSynchronizationS2CPacket"))
-    private void synchronizeServerData(ClientConnection conn, ServerPlayerEntity player, CallbackInfo ci) {
+    @Inject(method = "onPlayerConnect", at = @At(value = "NEW", target = "net/minecraft/network/packet/s2c/play/RecipeSynchronizationS2CPacket"))
+    private void synchronizeServerData(ClientConnection conn, ServerPlayerEntity player, ConnectedClientData clientData, CallbackInfo ci) {
         SyncServerResourcesCallback.EVENT.invoker().onServerSync(player);
     }
 
-    @Inject(method = "onDataPacksReloaded", at = @At(value = "NEW", target = "net/minecraft/network/packet/s2c/play/TagsSynchronizationS2CPacket"))
+    @Inject(method = "onDataPacksReloaded", at = @At(value = "NEW", target = "net/minecraft/network/packet/s2c/common/TagsSynchronizationS2CPacket"))
     private void synchronizeServerData(CallbackInfo ci) {
         for (ServerPlayerEntity player : this.players) {
             SyncServerResourcesCallback.EVENT.invoker().onServerSync(player);
@@ -76,12 +74,11 @@ public abstract class PlayerManagerMixin {
 
     @ModifyVariable(
         method = "respawnPlayer",
-        slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ServerWorld;isSpaceEmpty(Lnet/minecraft/entity/Entity;)Z")),
         at = @At(
             value = "FIELD",
             opcode = Opcodes.GETFIELD,
             target = "Lnet/minecraft/server/network/ServerPlayerEntity;networkHandler:Lnet/minecraft/server/network/ServerPlayNetworkHandler;",
-            ordinal = 0
+            ordinal = 1
         ),
         ordinal = 1
     )
@@ -97,14 +94,7 @@ public abstract class PlayerManagerMixin {
 
     @ModifyVariable(
         method = "respawnPlayer",
-        slice = @Slice(from = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ServerWorld;isSpaceEmpty(Lnet/minecraft/entity/Entity;)Z")),
-        at = @At(
-            value = "FIELD",
-            opcode = Opcodes.GETFIELD,
-            target = "Lnet/minecraft/server/network/ServerPlayerEntity;networkHandler:Lnet/minecraft/server/network/ServerPlayNetworkHandler;",
-            ordinal = 0,
-            shift = AFTER
-        ),
+        at = @At("STORE"),
         ordinal = 1
     )
     private ServerWorld fixRespawnWorld(ServerWorld respawnWorld) {
@@ -115,6 +105,7 @@ public abstract class PlayerManagerMixin {
     private void firePlayerRespawnEvent(
             ServerPlayerEntity original,
             boolean returnFromEnd,
+            net.minecraft.entity.Entity.RemovalReason removalReason,
             CallbackInfoReturnable<ServerPlayerEntity> cir
     ) {
         PlayerRespawnCallback.EVENT.invoker().onPlayerRespawn(cir.getReturnValue(), returnFromEnd);

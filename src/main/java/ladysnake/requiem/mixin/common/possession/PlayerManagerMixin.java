@@ -37,6 +37,7 @@ package ladysnake.requiem.mixin.common.possession;
 import ladysnake.requiem.common.gamerule.RequiemGamerules;
 import ladysnake.requiem.common.remnant.DroppedVesselTracker;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.ConnectedClientData;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -78,7 +79,7 @@ public abstract class PlayerManagerMixin {
             ordinal = 0
         )
     )
-    private void requiem$mergeWithVessel(ClientConnection connection, ServerPlayerEntity player, CallbackInfo ci) {
+    private void requiem$mergeWithVessel(ClientConnection connection, ServerPlayerEntity player, ConnectedClientData clientData, CallbackInfo ci) {
         DroppedVesselTracker.get(player).tryMergeWithVessel();
     }
 }

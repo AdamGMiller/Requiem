@@ -43,6 +43,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.ConnectedClientData;
 import net.minecraft.server.PlayerManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -52,7 +53,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import javax.annotation.Nullable;
+import java.util.Optional;
 import java.util.UUID;
 
 import static ladysnake.requiem.core.mixin.possession.possessor.PlayerTagKeys.*;
@@ -69,16 +70,16 @@ public abstract class PlayerManagerMixin {
             ),
             ordinal = 0
     )
-    @Nullable
-    private NbtCompound logInPossessedEntity(
-            @Nullable NbtCompound serializedPlayer,
+    private Optional<NbtCompound> logInPossessedEntity(
+            Optional<NbtCompound> serializedPlayer,
             ClientConnection connection,
-            ServerPlayerEntity player
+            ServerPlayerEntity player,
+            ConnectedClientData clientData
     ) {
-        if (serializedPlayer != null && serializedPlayer.contains(POSSESSED_ROOT_TAG, NbtType.COMPOUND)) {
+        if (serializedPlayer.isPresent() && serializedPlayer.get().contains(POSSESSED_ROOT_TAG, NbtType.COMPOUND)) {
             RemnantComponent.KEY.sync(player);
             ServerWorld world = player.getServerWorld();
-            NbtCompound serializedPossessedInfo = serializedPlayer.getCompound(POSSESSED_ROOT_TAG);
+            NbtCompound serializedPossessedInfo = serializedPlayer.get().getCompound(POSSESSED_ROOT_TAG);
             Entity possessedEntityMount = EntityType.loadEntityWithPassengers(
                     serializedPossessedInfo.getCompound(POSSESSED_ENTITY_TAG),
                     world,

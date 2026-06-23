@@ -58,7 +58,7 @@ public abstract class EffectCommandMixin {
 
     // ModifyVariable to capture the entity more easily
     @ModifyVariable(method = "executeClear(Lnet/minecraft/server/command/ServerCommandSource;Ljava/util/Collection;Lnet/minecraft/registry/Holder;)I",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;removeStatusEffect(Lnet/minecraft/entity/effect/StatusEffect;)Z", shift = At.Shift.AFTER))
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;removeStatusEffect(Lnet/minecraft/registry/Holder;)Z", shift = At.Shift.AFTER))
     private static Entity actuallyClearSoulboundEffect(Entity entity, ServerCommandSource source, Collection<? extends Entity> targets, Holder<StatusEffect> effect) {
         StatusEffectReapplicator.KEY.maybeGet(entity).ifPresent(r -> r.definitivelyClear(effect.value()));
         return entity;
