@@ -39,6 +39,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.JsonOps;
 import ladysnake.requiem.api.v1.event.requiem.ConsumableItemEvents;
 import ladysnake.requiem.core.RequiemCoreNetworking;
 import net.minecraft.entity.Entity;
@@ -51,6 +52,8 @@ import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.predicate.entity.DamageSourcePredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.predicate.item.ItemPredicate;
+import net.minecraft.registry.RegistryOps;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -71,10 +74,10 @@ import java.util.function.Predicate;
 
 public record ResurrectionData(
     int priority,
-    @Nullable EntityPredicate playerPredicate,
-    @Nullable EntityPredicate possessedPredicate,
-    @Nullable DamageSourcePredicate damageSourcePredicate,
-    @Nullable ItemPredicate consumable,
+    @Nullable JsonElement playerPredicateJson,
+    @Nullable JsonElement possessedPredicateJson,
+    @Nullable JsonElement killingBlowJson,
+    @Nullable JsonElement consumableJson,
     List<BiPredicate<ServerPlayerEntity, DamageSource>> specials,
     EntityType<?> entityType,
     @Nullable NbtCompound entityNbt
@@ -89,14 +92,23 @@ public record ResurrectionData(
     public boolean matches(ServerPlayerEntity player, @Nullable LivingEntity possessed, DamageSource killingBlow) {
         if (killingBlow.isTypeIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
 
-        if (damageSourcePredicate != null && !damageSourcePredicate.test(player, killingBlow)) {
-            return false;
+        HolderLookup.Provider registries = player.getWorld().getRegistryManager();
+
+        if (this.killingBlowJson != null) {
+            DamageSourcePredicate damageSourcePredicate = parse(DamageSourcePredicate.CODEC, this.killingBlowJson, registries);
+            if (!damageSourcePredicate.test(player, killingBlow)) {
+                return false;
+            }
         }
 
-        if (playerPredicate != null && !playerPredicate.test(player, player)) {
-            return false;
+        if (this.playerPredicateJson != null) {
+            EntityPredicate playerPredicate = parse(EntityPredicate.CODEC, this.playerPredicateJson, registries);
+            if (!playerPredicate.test(player, player)) {
+                return false;
+            }
         }
 
+        EntityPredicate possessedPredicate = this.possessedPredicateJson == null ? null : parse(EntityPredicate.CODEC, this.possessedPredicateJson, registries);
         if (possessedPredicate == null && possessed != null || possessedPredicate != null && !possessedPredicate.test(player, possessed)) {
             return false;
         }
@@ -110,8 +122,14 @@ public record ResurrectionData(
         return this.tryUseConsumable(player, possessed == null ? player : possessed);
     }
 
+    private static <T> T parse(com.mojang.serialization.Codec<T> codec, JsonElement json, HolderLookup.Provider registries) {
+        return codec.parse(RegistryOps.create(JsonOps.INSTANCE, registries), json).getOrThrow(JsonParseException::new);
+    }
+
     private boolean tryUseConsumable(ServerPlayerEntity player, LivingEntity user) {
-        if (this.consumable == null) return true;
+        if (this.consumableJson == null) return true;
+
+        final ItemPredicate consumable = parse(ItemPredicate.CODEC, this.consumableJson, player.getWorld().getRegistryManager());
 
         Predicate<ItemStack> action = new Predicate<>() {
             private boolean found;
@@ -120,7 +138,7 @@ public record ResurrectionData(
             public boolean test(ItemStack stack) {
                 if (this.found) throw new IllegalStateException("Consumable already found!");
 
-                if (ResurrectionData.this.consumable.test(stack)) {
+                if (consumable.test(stack)) {
                     ItemStack totem = stack.copy();
                     stack.decrement(1);
                     player.incrementStat(Stats.USED.getOrCreateStat(totem.getItem()));
@@ -147,7 +165,7 @@ public record ResurrectionData(
     public Entity createEntity(World world) {
         Entity e = this.entityType.create(world);
         if (e != null && this.entityNbt != null) {
-            e.readNbt(this.entityNbt.copy());   // some entities may keep direct references to the passed NBT
+            e.readNbt(this.entityNbt.shallowCopy());   // some entities may keep direct references to the passed NBT
         }
         return e;
     }
@@ -165,12 +183,12 @@ public record ResurrectionData(
     @NotNull
     private static ResurrectionData deserializeV0(JsonObject json) {
         int priority = JsonHelper.getInt(json, "priority", 100);
-        @Nullable DamageSourcePredicate damagePredicate = DamageSourcePredicate.fromJson(json.get("killing_blow"));
-        @Nullable EntityPredicate playerPredicate = json.has("player") ? EntityPredicate.method_8913(json.get("player")) : null;
-        @Nullable EntityPredicate possessedPredicate = json.has("possessed") ? EntityPredicate.method_8913(json.get("possessed")) : null;
-        @Nullable ItemPredicate consumable = json.has("consumable") ? ItemPredicate.fromJson(json.get("consumable")) : null;
+        @Nullable JsonElement killingBlowJson = json.get("killing_blow");
+        @Nullable JsonElement playerPredicateJson = json.has("player") ? json.get("player") : null;
+        @Nullable JsonElement possessedPredicateJson = json.has("possessed") ? json.get("possessed") : null;
+        @Nullable JsonElement consumableJson = json.has("consumable") ? json.get("consumable") : null;
 
-        if (damagePredicate == null && playerPredicate == null && possessedPredicate == null && consumable == null) {
+        if (killingBlowJson == null && playerPredicateJson == null && possessedPredicateJson == null && consumableJson == null) {
             throw new JsonParseException("Resurrection data must have at least one of a damage source predicate (\"killingBlow\"), or an entity predicate (\"player\" and/or \"possessed\"), or an item predicate (\"consumable\")");
         }
 
@@ -197,7 +215,7 @@ public record ResurrectionData(
             nbt = null;
         }
 
-        return new ResurrectionData(priority, playerPredicate, possessedPredicate, damagePredicate, consumable, specials, type, nbt);
+        return new ResurrectionData(priority, playerPredicateJson, possessedPredicateJson, killingBlowJson, consumableJson, specials, type, nbt);
     }
 
     @Override

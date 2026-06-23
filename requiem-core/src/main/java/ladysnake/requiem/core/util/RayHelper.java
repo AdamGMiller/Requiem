@@ -69,7 +69,7 @@ public final class RayHelper {
      */
     @Nonnull
     public static HitResult raycastEntity(Entity entity, double range, RaycastContext.ShapeType shapeType, RaycastContext.FluidHandling fluidHandling, float tickDeltaTime) {
-        Vec3d startPoint = entity.getCameraPosVec(tickDeltaTime);
+        Vec3d startPoint = entity.getEyePos();
         Vec3d lookVec = entity.getRotationVec(tickDeltaTime);
         Vec3d endPoint = startPoint.add(lookVec.x * range, lookVec.y * range, lookVec.z * range);
         return raycast(entity.getWorld(), entity, startPoint, endPoint, shapeType, fluidHandling);
@@ -114,7 +114,7 @@ public final class RayHelper {
                 case DOWN -> pos = pos.subtract(0, entity.getHeight(), 0);
                 case UP -> secondPass = false;
                 default -> {
-                    Vec3d entityPos = entity.getCameraPosVec(deltaTime);
+                    Vec3d entityPos = entity.getEyePos();
                     Vec3d toTarget = pos.subtract(entityPos);
                     if (pos.y - (int) pos.y >= 0.5D) {
                         BlockPos testPos = switch (result.getSide()) {
@@ -124,7 +124,7 @@ public final class RayHelper {
                             default -> //should never happen, but better safe than sorry
                                 throw new RaytraceException("hit result had wrong value: " + result.getSide());
                         };
-                        if (!world.isSpaceEmpty(null, entity.getBoundingBox().offset(testPos.getX() - entity.getX(), testPos.getY() - entity.getY(), testPos.getZ() - entity.getZ()))) {
+                        if (!world.isSpaceEmpty(null, entity.getBounds().offset(testPos.getX() - entity.getX(), testPos.getY() - entity.getY(), testPos.getZ() - entity.getZ()))) {
                             toTarget = toTarget.multiply(Math.max((toTarget.length() + 0.8D) / toTarget.length(), 1.0D));
                             pos = new Vec3d(entityPos.x + toTarget.x, testPos.getY() + 0.1D, entityPos.z + toTarget.z);
                             HitResult result1 = raycast(world, entity, pos, pos.subtract(0.0D, 1.0D, 0.0D), RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.SOURCE_ONLY);
@@ -164,10 +164,10 @@ public final class RayHelper {
 
     @Nullable
     public static EntityHitResult raycast(LivingEntity watcher, double distance) {
-        Vec3d eyes = watcher.getCameraPosVec(1F);
+        Vec3d eyes = watcher.getEyePos();
         Vec3d vec3d2 = watcher.getRotationVec(1.0F);
         Vec3d vec3d3 = eyes.add(vec3d2.x * distance, vec3d2.y * distance, vec3d2.z * distance);
-        Box box = watcher.getBoundingBox().stretch(vec3d2.multiply(distance)).expand(1.0D, 1.0D, 1.0D);
+        Box box = watcher.getBounds().stretch(vec3d2.multiply(distance)).expand(1.0D, 1.0D, 1.0D);
         return raycast(watcher, eyes, vec3d3, box, e -> !e.isSpectator() && e.collides(), distance * distance);
     }
 
@@ -183,7 +183,7 @@ public final class RayHelper {
         Vec3d pos = null;
 
         for (Entity entity : world.getOtherEntities(watcher, box, predicate)) {
-            Box bb = entity.getBoundingBox().expand(entity.getTargetingMargin());
+            Box bb = entity.getBounds().expand(entity.getTargetingMargin());
             Optional<Vec3d> hitPosition = bb.raycast(startPoint, endPoint);
             if (bb.contains(startPoint)) {
                 if (r >= 0.0D) {

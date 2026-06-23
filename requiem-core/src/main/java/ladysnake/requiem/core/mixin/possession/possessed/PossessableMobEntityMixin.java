@@ -120,7 +120,7 @@ public abstract class PossessableMobEntityMixin extends PossessableLivingEntityM
     private void getItemsHand(CallbackInfoReturnable<Iterable<ItemStack>> cir) {
         PlayerEntity possessor = this.getPossessor();
         if (possessor != null) {
-            cir.setReturnValue(possessor.getItemsHand());
+            cir.setReturnValue(possessor.getHandItems());
         }
     }
 

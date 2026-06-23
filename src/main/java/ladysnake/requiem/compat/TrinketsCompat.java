@@ -35,9 +35,9 @@
 package ladysnake.requiem.compat;
 
 import com.google.common.base.Suppliers;
-import dev.onyxstudios.cca.api.v3.component.ComponentKey;
-import dev.onyxstudios.cca.api.v3.component.ComponentRegistry;
-import dev.onyxstudios.cca.api.v3.entity.PlayerCopyCallback;
+import org.ladysnake.cca.api.v3.component.ComponentKey;
+import org.ladysnake.cca.api.v3.component.ComponentRegistry;
+import org.ladysnake.cca.api.v3.entity.PlayerCopyCallback;
 import ladysnake.requiem.api.v1.annotation.CalledThroughReflection;
 import ladysnake.requiem.api.v1.remnant.MobResurrectable;
 import net.minecraft.nbt.NbtCompound;
@@ -47,7 +47,7 @@ import net.minecraft.util.Util;
 import java.util.function.Supplier;
 
 public final class TrinketsCompat {
-    private static final Supplier<ComponentKey<?>> TRINKETS = Suppliers.memoize(() -> ComponentRegistry.get(new Identifier("trinkets:trinkets")));
+    private static final Supplier<ComponentKey<?>> TRINKETS = Suppliers.memoize(() -> ComponentRegistry.get(Identifier.of("trinkets:trinkets")));
 
     @CalledThroughReflection
     public static void init() {

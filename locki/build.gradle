@@ -1,0 +1,7 @@
+archivesBaseName = "locki"
+
+dependencies {
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+    modImplementation("me.lucko:fabric-permissions-api:${rootProject.fpa_version}") { exclude group: "net.fabricmc" }
+}

@@ -67,7 +67,7 @@ public abstract class RemnantTypePredicate {
 
     public static RemnantTypePredicate deserialize(@Nullable JsonElement json) {
         if (json != null && !json.isJsonNull()) {
-            Identifier id = new Identifier(JsonHelper.asString(json, "type"));
+            Identifier id = Identifier.of(JsonHelper.asString(json, "type"));
             RemnantType type = RequiemRegistries.REMNANT_STATES.getOrEmpty(id).orElseThrow(() -> new JsonSyntaxException("Unknown remnant type '" + id + "', valid types are: " + COMMA_JOINER.join(RequiemRegistries.REMNANT_STATES.getIds())));
             return new Single(type);
         } else {

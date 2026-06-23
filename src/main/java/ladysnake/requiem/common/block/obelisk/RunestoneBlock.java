@@ -55,7 +55,7 @@ public class RunestoneBlock extends InertRunestoneBlock implements ObeliskEffect
     public static Optional<Block> getByEffect(StatusEffect effect) {
         Identifier id = Registries.STATUS_EFFECT.getId(effect);
         return Optional.ofNullable(id).flatMap(i ->
-            Registries.BLOCK.getOrEmpty(new Identifier(i.getNamespace(), "tachylite/runic/" + i.getPath())));
+            Registries.BLOCK.getOrEmpty(Identifier.of(i.getNamespace(), "tachylite/runic/" + i.getPath())));
     }
 
     private final Supplier<StatusEffect> effect;

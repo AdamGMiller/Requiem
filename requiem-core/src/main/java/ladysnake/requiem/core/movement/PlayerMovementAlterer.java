@@ -66,6 +66,7 @@ import net.minecraft.entity.passive.FishEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.Vec3d;
@@ -74,6 +75,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.CheckForNull;
 import javax.annotation.Nullable;
 import java.util.UUID;
+import net.minecraft.util.Identifier;
 import java.util.function.ToDoubleFunction;
 
 import static ladysnake.requiem.api.v1.entity.MovementConfig.MovementMode.*;
@@ -83,8 +85,8 @@ public abstract class PlayerMovementAlterer implements MovementAlterer {
     public static final byte DEFAULT_SYNC = 0;
     public static final byte SYNC_NO_CLIP = 1;
     public static final byte SYNC_PHASING_PARTICLES = 2;
-    public static final UUID SPEED_MODIFIER_UUID = UUID.fromString("3708adba-b37f-413f-8b66-62e05330c7da");
-    public static final UUID WATER_SPEED_MODIFIER_UUID = UUID.fromString("0e602dd1-2672-4179-852e-2a26d1579df4");
+    public static final Identifier SPEED_MODIFIER_ID = RequiemCore.id("speed_modifier");
+    public static final Identifier WATER_SPEED_MODIFIER_ID = RequiemCore.id("water_speed_modifier");
     public static final int TICKS_BEFORE_PHASING = 60;
 
     @Nullable
@@ -117,16 +119,16 @@ public abstract class PlayerMovementAlterer implements MovementAlterer {
             }
             this.hugWall(false);
             this.underwaterJumpAscending = false;
-            this.updateSpeedModifier(getCurrentBody(this.player), SPEED_MODIFIER_UUID, MovementConfig::getLandedSpeedModifier, true);
+            this.updateSpeedModifier(getCurrentBody(this.player), SPEED_MODIFIER_ID, MovementConfig::getLandedSpeedModifier, true);
         }
     }
 
-    private void updateSpeedModifier(LivingEntity currentBody, UUID speedModifierUuid, ToDoubleFunction<MovementConfig> property, boolean shouldApplyModifier) {
-        EntityAttributeInstance speedAttribute = currentBody.getAttributes().createIfAbsent(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+    private void updateSpeedModifier(LivingEntity currentBody, Identifier speedModifierId, ToDoubleFunction<MovementConfig> property, boolean shouldApplyModifier) {
+        EntityAttributeInstance speedAttribute = currentBody.getAttributes().getInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
         if (speedAttribute != null) {
-            speedAttribute.removeModifier(speedModifierUuid);
+            speedAttribute.removeModifier(speedModifierId);
             if (shouldApplyModifier && config != null && property.applyAsDouble(config) != 1.0) {
-                speedAttribute.addTemporaryModifier(new EntityAttributeModifier(speedModifierUuid, "Requiem altered movement", property.applyAsDouble(config), EntityAttributeModifier.Operation.MULTIPLY_BASE));
+                speedAttribute.addTemporaryModifier(new EntityAttributeModifier(speedModifierId, property.applyAsDouble(config), EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             }
         }
     }
@@ -229,7 +231,7 @@ public abstract class PlayerMovementAlterer implements MovementAlterer {
     public void serverTick() {
         this.updateSpeedModifier(
             getCurrentBody(this.player),
-            WATER_SPEED_MODIFIER_UUID,
+            WATER_SPEED_MODIFIER_ID,
             MovementConfig::getWaterSpeedModifier,
             player.isTouchingWater()
         );
@@ -321,7 +323,7 @@ public abstract class PlayerMovementAlterer implements MovementAlterer {
     }
 
     @Override
-    public void writeSyncPacket(PacketByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
         this.writeToPacket(buf, DEFAULT_SYNC);
     }
 
@@ -333,7 +335,7 @@ public abstract class PlayerMovementAlterer implements MovementAlterer {
     }
 
     @Override
-    public void applySyncPacket(PacketByteBuf buf) {
+    public void applySyncPacket(RegistryByteBuf buf) {
         byte syncOp = buf.readByte();
         if (syncOp == SYNC_NO_CLIP) {
             this.noClipping = buf.readBoolean();
@@ -411,12 +413,12 @@ public abstract class PlayerMovementAlterer implements MovementAlterer {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, net.minecraft.registry.HolderLookup.Provider registryLookup) {
         // NO-OP
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, net.minecraft.registry.HolderLookup.Provider registryLookup) {
         // NO-OP
     }
 }

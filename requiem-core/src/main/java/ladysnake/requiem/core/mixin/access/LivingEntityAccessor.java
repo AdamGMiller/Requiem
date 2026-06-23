@@ -34,8 +34,6 @@
  */
 package ladysnake.requiem.core.mixin.access;
 
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -54,7 +52,4 @@ public interface LivingEntityAccessor {
 
     @Invoker("dropInventory")
     void requiem$invokeDropInventory();
-
-    @Invoker("getEyeHeight")
-    float requiem$invokeGetEyeHeight(EntityPose pose, EntityDimensions size);
 }

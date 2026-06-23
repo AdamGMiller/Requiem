@@ -34,9 +34,9 @@
  */
 package ladysnake.requiem.common.entity;
 
-import dev.onyxstudios.cca.api.v3.component.ComponentKey;
-import dev.onyxstudios.cca.api.v3.component.ComponentRegistry;
-import dev.onyxstudios.cca.api.v3.component.sync.AutoSyncedComponent;
+import org.ladysnake.cca.api.v3.component.ComponentKey;
+import org.ladysnake.cca.api.v3.component.ComponentRegistry;
+import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 import ladysnake.requiem.client.render.entity.ClientWololoComponent;
 import ladysnake.requiem.core.RequiemCore;
 import net.minecraft.entity.Entity;

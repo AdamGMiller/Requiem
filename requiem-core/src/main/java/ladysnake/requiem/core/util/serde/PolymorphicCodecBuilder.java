@@ -35,6 +35,7 @@
 package ladysnake.requiem.core.util.serde;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -43,7 +44,7 @@ import java.util.function.Function;
 public final class PolymorphicCodecBuilder<K, S> {
     private final Codec<K> keyCodec;
     private final Function<S, K> keyExtractor;
-    private final Map<K, Codec<? extends S>> codecs;
+    private final Map<K, MapCodec<? extends S>> codecs;
     private final String keyName;
 
     private PolymorphicCodecBuilder(String keyName, Codec<K> keyCodec, Function<S, K> keyExtractor) {
@@ -57,7 +58,7 @@ public final class PolymorphicCodecBuilder<K, S> {
         return new PolymorphicCodecBuilder<>(keyName, keyElementCodec, keyExtractor);
     }
 
-    public PolymorphicCodecBuilder<K, S> with(K key, Codec<? extends S> codec) {
+    public PolymorphicCodecBuilder<K, S> with(K key, MapCodec<? extends S> codec) {
         this.codecs.put(key, codec);
         return this;
     }

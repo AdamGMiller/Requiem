@@ -54,7 +54,7 @@ public final class SnowMercyCompat implements RequiemPlugin {
     }
 
     private static Identifier id(String path) {
-        return new Identifier(SnowMercy.MODID, path);
+        return Identifier.of(SnowMercy.MODID, path);
     }
 
     @Override

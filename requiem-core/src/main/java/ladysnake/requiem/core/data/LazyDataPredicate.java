@@ -35,6 +35,7 @@
 package ladysnake.requiem.core.data;
 
 import com.google.gson.JsonElement;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,16 +49,12 @@ public abstract class LazyDataPredicate<T> {
 
     public T get(World world) {
         if (this.predicate == null) {
-            this.initNow();
+            this.predicate = this.deserialize(this.json, world.getRegistryManager());
         }
         return this.predicate;
     }
 
-    public void initNow() {
-        this.predicate = this.deserialize(this.json);
-    }
-
-    protected abstract T deserialize(@Nullable JsonElement json);
+    protected abstract T deserialize(@Nullable JsonElement json, HolderLookup.Provider registries);
 
     public @Nullable JsonElement getJson() {
         return json;

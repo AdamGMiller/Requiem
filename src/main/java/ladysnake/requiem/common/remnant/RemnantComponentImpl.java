@@ -240,7 +240,7 @@ public final class RemnantComponentImpl implements RemnantComponent {
 
     @Override
     public void readFromNbt(NbtCompound compoundTag) {
-        RemnantType remnantType = RemnantTypes.get(new Identifier(compoundTag.getString("id")));
+        RemnantType remnantType = RemnantTypes.get(Identifier.of(compoundTag.getString("id")));
         this.become(remnantType);
         this.setVagrant(compoundTag.getBoolean(ETHEREAL_TAG));
     }

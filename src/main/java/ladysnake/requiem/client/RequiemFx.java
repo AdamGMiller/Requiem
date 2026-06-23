@@ -69,7 +69,7 @@ public final class RequiemFx implements ShaderEffectRenderCallback, ClientTickEv
 
     public static final Identifier SPECTRE_SHADER_ID = Requiem.id("shaders/post/spectre.json");
     public static final Identifier ZOOM_SHADER_ID = Requiem.id("shaders/post/zoom.json");
-    private static final Identifier PENANCE_OVERLAY = new Identifier("textures/misc/nausea.png");
+    private static final Identifier PENANCE_OVERLAY = Identifier.of("textures/misc/nausea.png");
 
     private static final float[] ETHEREAL_COLOR = {0.0f, 0.7f, 1.0f};
 

@@ -34,7 +34,7 @@
  */
 package ladysnake.requiem.common.remnant;
 
-import dev.onyxstudios.cca.api.v3.entity.TrackingStartCallback;
+import org.ladysnake.cca.api.v3.entity.TrackingStartCallback;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.event.minecraft.MobConversionCallback;
 import ladysnake.requiem.api.v1.event.requiem.PossessionEvents;

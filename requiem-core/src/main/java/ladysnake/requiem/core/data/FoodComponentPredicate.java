@@ -36,6 +36,8 @@ package ladysnake.requiem.core.data;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.FoodComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.NumberRange;
@@ -55,8 +57,8 @@ public record FoodComponentPredicate(
         if (json != null && !json.isJsonNull()) {
             JsonObject jsonObject = JsonHelper.asObject(json, "requiem:food");
             return new FoodComponentPredicate(
-                NumberRange.IntRange.fromJson(jsonObject.get("hunger")),
-                NumberRange.FloatRange.fromJson(jsonObject.get("saturation")),
+                jsonObject.has("hunger") ? NumberRange.IntRange.CODEC.parse(JsonOps.INSTANCE, jsonObject.get("hunger")).result().orElse(NumberRange.IntRange.ANY) : NumberRange.IntRange.ANY,
+                jsonObject.has("saturation") ? NumberRange.FloatRange.CODEC.parse(JsonOps.INSTANCE, jsonObject.get("saturation")).result().orElse(NumberRange.FloatRange.ANY) : NumberRange.FloatRange.ANY,
                 jsonObject.has("meat") ? JsonHelper.getBoolean(jsonObject, "meat") : null,
                 jsonObject.has("always_edible") ? JsonHelper.getBoolean(jsonObject, "always_edible") : null,
                 jsonObject.has("snack") ? JsonHelper.getBoolean(jsonObject, "snack") : null
@@ -68,20 +70,19 @@ public record FoodComponentPredicate(
     public boolean test(ItemStack stack) {
         if (this == ANY) return true;
 
-        FoodComponent foodComponent = stack.getItem().getFoodComponent();
+        FoodComponent foodComponent = stack.get(DataComponentTypes.FOOD);
         if (foodComponent == null) {
             return false;
-        } else if (!this.hunger.test(foodComponent.getHunger())) {
+        } else if (!this.hunger.test(foodComponent.nutrition())) {
             return false;
-        } else if (!this.saturationModifier.test(foodComponent.getSaturationModifier())) {
-            return false;
-        } else if (this.meat != null && this.meat != foodComponent.isMeat()) {
+        } else if (!this.saturationModifier.test(foodComponent.saturation())) {
             return false;
         } else if (this.alwaysEdible != null && this.alwaysEdible != foodComponent.isAlwaysEdible()) {
             return false;
-        } else if (this.snack != null && this.snack != foodComponent.isSnack()) {
+        } else if (this.snack != null && this.snack != (foodComponent.eatSeconds() < 1.6F)) {
             return false;
         }
+        // 'meat' is no longer representable on FoodComponent in 1.21 and is therefore ignored
         return true;
     }
 }

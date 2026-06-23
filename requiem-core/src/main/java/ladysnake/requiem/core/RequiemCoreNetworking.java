@@ -35,19 +35,19 @@
 package ladysnake.requiem.core;
 
 import ladysnake.requiem.api.v1.entity.ability.AbilityType;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.payload.CustomPayload;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
-import org.quiltmc.qsl.networking.api.PacketByteBufs;
-import org.quiltmc.qsl.networking.api.PlayerLookup;
-import org.quiltmc.qsl.networking.api.client.ClientPlayNetworking;
-
-import static io.netty.buffer.Unpooled.buffer;
 
 public final class RequiemCoreNetworking {
     // Client -> Server
@@ -55,34 +55,73 @@ public final class RequiemCoreNetworking {
     public static final Identifier HUGGING_WALL = RequiemCore.id("hugging_wall");
     public static final Identifier CONSUME_RESURRECTION_ITEM = RequiemCore.id("consume_resurrection_item");
 
+    public record DirectAbilityPayload(AbilityType type, int entityId) implements CustomPayload {
+        public static final CustomPayload.Id<DirectAbilityPayload> ID = new CustomPayload.Id<>(USE_DIRECT_ABILITY);
+        public static final PacketCodec<RegistryByteBuf, DirectAbilityPayload> CODEC = PacketCodec.tuple(
+            PacketCodecs.VAR_INT, p -> p.type.ordinal(),
+            PacketCodecs.VAR_INT, DirectAbilityPayload::entityId,
+            (ordinal, id) -> new DirectAbilityPayload(AbilityType.values()[ordinal], id)
+        );
+
+        @Override
+        public CustomPayload.Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
+    public record HuggingWallPayload(boolean hugging) implements CustomPayload {
+        public static final CustomPayload.Id<HuggingWallPayload> ID = new CustomPayload.Id<>(HUGGING_WALL);
+        public static final PacketCodec<RegistryByteBuf, HuggingWallPayload> CODEC = PacketCodec.tuple(
+            PacketCodecs.BOOL, HuggingWallPayload::hugging,
+            HuggingWallPayload::new
+        );
+
+        @Override
+        public CustomPayload.Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
+    public record ConsumeResurrectionItemPayload(int userId, ItemStack stack) implements CustomPayload {
+        public static final CustomPayload.Id<ConsumeResurrectionItemPayload> ID = new CustomPayload.Id<>(CONSUME_RESURRECTION_ITEM);
+        public static final PacketCodec<RegistryByteBuf, ConsumeResurrectionItemPayload> CODEC = PacketCodec.tuple(
+            PacketCodecs.VAR_INT, ConsumeResurrectionItemPayload::userId,
+            ItemStack.OPTIONAL_PACKET_CODEC, ConsumeResurrectionItemPayload::stack,
+            ConsumeResurrectionItemPayload::new
+        );
+
+        @Override
+        public CustomPayload.Id<? extends CustomPayload> getId() {
+            return ID;
+        }
+    }
+
     public static void sendAbilityUseMessage(AbilityType type, Entity entity) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeEnumConstant(type);
-        buf.writeVarInt(entity.getId());
-        ClientPlayNetworking.send(USE_DIRECT_ABILITY, buf);
+        ClientPlayNetworking.send(new DirectAbilityPayload(type, entity.getId()));
     }
 
     public static void sendHugWallMessage(boolean hugging) {
-        PacketByteBuf buf = new PacketByteBuf(buffer());
-        buf.writeBoolean(hugging);
-        ClientPlayNetworking.send(HUGGING_WALL, buf);
+        ClientPlayNetworking.send(new HuggingWallPayload(hugging));
     }
 
     public static void sendItemConsumptionPacket(Entity user, ItemStack stack) {
-        PacketByteBuf buf = PacketByteBufs.create();
-        buf.writeVarInt(user.getId());
-        buf.writeItemStack(stack);
-        sendToAllTrackingIncluding(user, new CustomPayloadS2CPacket(CONSUME_RESURRECTION_ITEM, buf));
+        if (user.getWorld() instanceof ServerWorld) {
+            ConsumeResurrectionItemPayload payload = new ConsumeResurrectionItemPayload(user.getId(), stack);
+            for (ServerPlayerEntity player : PlayerLookup.tracking(user)) {
+                ServerPlayNetworking.send(player, payload);
+            }
+            if (user instanceof ServerPlayerEntity player) {
+                ServerPlayNetworking.send(player, payload);
+            }
+        }
     }
 
-    public static void sendToAllTrackingIncluding(Entity tracked, Packet<?> message) {
-        if (tracked.getWorld() instanceof ServerWorld) {
-            for (ServerPlayerEntity player : PlayerLookup.tracking(tracked)) {
-                player.networkHandler.sendPacket(message);
-            }
-            if (tracked instanceof ServerPlayerEntity player) {
-                player.networkHandler.sendPacket(message);
-            }
+    public static void sendToAllTrackingIncluding(Entity tracked, Packet<?> packet) {
+        for (ServerPlayerEntity player : PlayerLookup.tracking(tracked)) {
+            player.networkHandler.send(packet);
+        }
+        if (tracked instanceof ServerPlayerEntity player) {
+            player.networkHandler.send(packet);
         }
     }
 }

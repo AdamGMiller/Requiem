@@ -35,9 +35,13 @@
 package ladysnake.requiem.core.data;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.entity.Entity;
 import net.minecraft.predicate.entity.EntityPredicate;
+import net.minecraft.registry.RegistryOps;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.world.ServerWorld;
 import org.jetbrains.annotations.Nullable;
 
@@ -68,7 +72,10 @@ public class LazyEntityPredicate extends LazyDataPredicate<EntityPredicate> {
     }
 
     @Override
-    protected EntityPredicate deserialize(@Nullable JsonElement json) {
-        return EntityPredicate.method_8913(json);
+    protected EntityPredicate deserialize(@Nullable JsonElement json, HolderLookup.Provider registries) {
+        if (json == null) {
+            return EntityPredicate.Builder.create().build();
+        }
+        return EntityPredicate.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, registries), json).getOrThrow(JsonParseException::new);
     }
 }

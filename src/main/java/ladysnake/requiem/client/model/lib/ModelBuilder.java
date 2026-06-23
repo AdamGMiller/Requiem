@@ -59,7 +59,7 @@ public final class ModelBuilder {
     }
 
     public Sprite getSprite(String spriteName) {
-        return spriteFunc.apply(new Material(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, new Identifier(spriteName)));
+        return spriteFunc.apply(new Material(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, Identifier.of(spriteName)));
     }
 
     public void box(

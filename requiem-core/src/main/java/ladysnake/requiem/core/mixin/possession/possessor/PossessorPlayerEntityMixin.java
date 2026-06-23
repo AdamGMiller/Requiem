@@ -35,7 +35,7 @@
 package ladysnake.requiem.core.mixin.possession.possessor;
 
 import com.mojang.authlib.GameProfile;
-import dev.onyxstudios.cca.api.v3.component.ComponentProvider;
+import org.ladysnake.cca.api.v3.component.ComponentProvider;
 import ladysnake.requiem.api.v1.entity.MovementAlterer;
 import ladysnake.requiem.api.v1.possession.Possessable;
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
@@ -235,7 +235,7 @@ public abstract class PossessorPlayerEntityMixin extends PossessorLivingEntityMi
         if (((ComponentProvider)this).getComponentContainer() != null) {
             @SuppressWarnings("ConstantConditions") LivingEntity possessed = PossessionComponent.getHost((Entity) (Object) this);
             if (possessed != null) {
-                cir.setReturnValue(((LivingEntityAccessor) possessed).requiem$invokeGetEyeHeight(pose, possessed.getDimensions(pose)));
+                cir.setReturnValue(possessed.getEyeHeight(pose));
             }
         }
     }
@@ -249,14 +249,6 @@ public abstract class PossessorPlayerEntityMixin extends PossessorLivingEntityMi
             this.requiem$setFallDistance(possessedEntity.fallDistance);
             this.requiem$setMovementMultiplier(((EntityAccessor) possessedEntity).requiem$getMovementMultiplier());
             ci.cancel();
-        }
-    }
-
-    @Inject(method = "getHeightOffset", at = @At("HEAD"), cancellable = true)
-    private void requiem$getHeightOffset(CallbackInfoReturnable<Double> cir) {
-        MobEntity possessedEntity = PossessionComponent.KEY.get(this).getHost();
-        if (possessedEntity != null) {
-            cir.setReturnValue(possessedEntity.getHeightOffset());
         }
     }
 }

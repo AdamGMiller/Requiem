@@ -76,7 +76,7 @@ public class RunestoneBlockEntityRenderer implements BlockEntityRenderer<Runesto
         if (runestoneId.equals(Registries.BLOCK.getId(RequiemBlocks.TACHYLITE_RUNESTONE))) {
             return Requiem.id("tachylite_rune/neutral");
         }
-        return new Identifier(
+        return Identifier.of(
             runestoneId.getNamespace(),
             "tachylite_rune/" + runestoneId.getPath().substring(runestoneId.getPath().lastIndexOf('/') + 1));
     }

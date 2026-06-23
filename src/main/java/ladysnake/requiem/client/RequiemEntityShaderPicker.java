@@ -57,7 +57,7 @@ public final class RequiemEntityShaderPicker implements PickEntityShaderCallback
 
     public static final Identifier DICHROMATIC_SHADER_ID = shader("dichromatic");
     public static final Identifier TETRACHROMATIC_SHADER_ID = shader("tetrachromatic");
-    public static final Identifier VAMPIRE_SHADER_ID = new Identifier("haema", "shaders/post/vampirevision.json");
+    public static final Identifier VAMPIRE_SHADER_ID = Identifier.of("haema", "shaders/post/vampirevision.json");
 
     public static final Identifier BEE_SHADER_ID = shader("bee");
     public static final Identifier DOLPHIN_SHADER_ID = shader("dolphin");

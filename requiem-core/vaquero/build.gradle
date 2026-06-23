@@ -1,18 +1,6 @@
 archivesBaseName = "vaquero"
-group = rootProject.group + ".requiem"
 
 dependencies {
-    modImplementation(libs.cca.base) {
-        exclude group: "net.fabricmc"
-    }
-    modImplementation(libs.cca.entity) {
-        exclude group: "net.fabricmc"
-    }
-}
-
-chenille {
-    license = 'LGPL'
-    configurePublishing {
-        withLadysnakeMaven()
-    }
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
 }

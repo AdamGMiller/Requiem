@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "locki",
+  "version": "${version}",
+  "name": "Locki",
+  "description": "A library to handle inventory locking",
+  "authors": [
+    "Pyrofab"
+  ],
+  "contact": {
+    "homepage": "https://ladysnake.github.io/wiki/locki",
+    "sources": "https://github.com/Ladysnake/Locki",
+    "issues": "https://github.com/Ladysnake/Locki/issues"
+  },
+  "license": "LGPL-3.0-or-later",
+  "icon": "assets/locki/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "org.ladysnake.locki.Locki"
+    ],
+    "client": [
+      "org.ladysnake.locki.impl.LockiClient"
+    ],
+    "cardinal-components": [
+      "org.ladysnake.locki.impl.LockiComponents"
+    ]
+  },
+  "mixins": [
+    "locki.mixins.common.json",
+    {
+      "config": "locki.mixins.client.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-permissions-api-v0": "*",
+    "cardinal-components-base": "*",
+    "cardinal-components-entity": "*"
+  },
+  "custom": {
+    "loom:injected_interfaces": {
+      "net/minecraft/class_1661": [
+        "org/ladysnake/locki/InventoryKeeper"
+      ]
+    }
+  }
+}

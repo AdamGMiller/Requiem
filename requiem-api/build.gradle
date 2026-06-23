@@ -3,5 +3,5 @@ archivesBaseName = "Requiem-API"
 dependencies {
     modApi "org.ladysnake.cardinal-components-api:cardinal-components-base:${rootProject.cca_version}"
     modApi "org.ladysnake.cardinal-components-api:cardinal-components-entity:${rootProject.cca_version}"
-    modApi "org.ladysnake:locki:${rootProject.locki_version}"
+    api project(path: ":locki", configuration: "namedElements")
 }

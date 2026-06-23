@@ -54,6 +54,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementType;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.registry.Holder;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
@@ -95,7 +96,7 @@ public abstract class PossessableLivingEntityMixin extends Entity implements Pos
     private UUID requiem$previousPossessorUuid;
 
     @Shadow
-    public abstract EntityAttributeInstance getAttributeInstance(EntityAttribute entityAttribute_1);
+    public abstract EntityAttributeInstance getAttributeInstance(Holder<EntityAttribute> entityAttribute_1);
 
     @Shadow public abstract float getHealth();
 
@@ -179,8 +180,8 @@ public abstract class PossessableLivingEntityMixin extends Entity implements Pos
         }
 
         EntityAttributeInstance speedAttribute = this.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-        speedAttribute.removeModifier(RequiemCore.INHERENT_MOB_SLOWNESS_UUID);
-        speedAttribute.removeModifier(PlayerMovementAlterer.SPEED_MODIFIER_UUID);
+        speedAttribute.removeModifier(RequiemCore.INHERENT_MOB_SLOWNESS_ID);
+        speedAttribute.removeModifier(PlayerMovementAlterer.SPEED_MODIFIER_ID);
         if (possessor != null) {
             speedAttribute.addTemporaryModifier(RequiemCore.INHERENT_MOB_SLOWNESS);
         }

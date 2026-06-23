@@ -54,8 +54,8 @@ public class OriginsCompatTest implements QuiltGameTest {
     public void vagrantPlayersGetVagrantOrigin(TestContext ctx) {
         ServerPlayerEntity player = ctx.spawnServerPlayer(1, 0, 1);
         OriginComponent originComponent = ModComponents.ORIGIN.get(player);
-        OriginLayer layer = OriginLayers.getLayer(new Identifier("origins:origin"));
-        Origin humanOrigin = OriginRegistry.get(new Identifier("origins:human"));
+        OriginLayer layer = OriginLayers.getLayer(Identifier.of("origins:origin"));
+        Origin humanOrigin = OriginRegistry.get(Identifier.of("origins:human"));
         originComponent.setOrigin(layer, humanOrigin);
         RemnantComponent.get(player).become(RemnantTypes.REMNANT);
         Origin vagrantOrigin = OriginRegistry.get(OriginsCompat.VAGRANT_ORIGIN_ID);

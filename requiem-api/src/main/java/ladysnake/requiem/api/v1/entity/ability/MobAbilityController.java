@@ -25,7 +25,7 @@ import org.ladysnake.cca.api.v3.component.TransientComponent;
 import org.ladysnake.cca.api.v3.component.tick.CommonTickingComponent;
 import ladysnake.requiem.api.v1.internal.DummyMobAbilityController;
 import net.minecraft.entity.Entity;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
@@ -54,10 +54,10 @@ public interface MobAbilityController extends TransientComponent, CommonTickingC
     @Override
     void tick();
 
-    void writeSyncPacket(PacketByteBuf packetByteBuf, ServerPlayerEntity serverPlayerEntity);
+    void writeSyncPacket(RegistryByteBuf RegistryByteBuf, ServerPlayerEntity serverPlayerEntity);
 
     @CheckEnv(Env.CLIENT)
-    void applySyncPacket(PacketByteBuf buf);
+    void applySyncPacket(RegistryByteBuf buf);
 
     @CheckEnv(Env.CLIENT)
     Identifier getIconTexture(AbilityType type);

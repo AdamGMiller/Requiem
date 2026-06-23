@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "org.ladysnake.locki.impl.mixin.client",
+  "plugin": "org.ladysnake.locki.impl.LockiClientMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ClientPlayerInteractionManagerMixin",
+    "HandledScreenMixin",
+    "InGameHudMixin",
+    "InventoryScreenMixin",
+    "MinecraftClientMixin",
+    "RecipeBookWidgetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "ClientPlayerEntityMixin"
+  ]
+}

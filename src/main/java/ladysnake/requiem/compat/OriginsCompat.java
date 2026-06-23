@@ -34,8 +34,8 @@
  */
 package ladysnake.requiem.compat;
 
-import dev.onyxstudios.cca.api.v3.component.ComponentKey;
-import dev.onyxstudios.cca.api.v3.component.ComponentRegistry;
+import org.ladysnake.cca.api.v3.component.ComponentKey;
+import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import io.github.apace100.apoli.component.PowerHolderComponent;
 import io.github.apace100.apoli.data.ApoliDataTypes;
 import io.github.apace100.apoli.power.Active;
@@ -108,8 +108,8 @@ public final class OriginsCompat {
         ComponentRegistry.getOrCreate(Requiem.id("apoli_power_holder"), ((Class<ComponentDataHolder<PowerHolderComponent>>) (Class<?>) ComponentDataHolder.class));
 
     public static final Identifier SOUL_TYPE_LAYER_ID = Requiem.id("soul_type");
-    public static final Identifier ORIGIN_MANAGER_RESOURCE_ID = new Identifier("origins", "origins");
-    public static final Identifier ORIGIN_LAYERS_RESOURCE_ID = new Identifier("origins", "origin_layers");
+    public static final Identifier ORIGIN_MANAGER_RESOURCE_ID = Identifier.of("origins", "origins");
+    public static final Identifier ORIGIN_LAYERS_RESOURCE_ID = Identifier.of("origins", "origin_layers");
     public static final Identifier VAGRANT_ORIGIN_ID = Requiem.id("vagrant");
 
     private static void applyVagrantOrigin(PlayerEntity player) {

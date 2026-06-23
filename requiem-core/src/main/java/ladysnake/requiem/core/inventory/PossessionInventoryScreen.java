@@ -89,7 +89,7 @@ public class PossessionInventoryScreen extends AbstractInventoryScreen<PlayerScr
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, mouseX, mouseY, delta);
         super.render(graphics, mouseX, mouseY, delta);
     }
 
@@ -111,13 +111,18 @@ public class PossessionInventoryScreen extends AbstractInventoryScreen<PlayerScr
         int y = this.y;
         graphics.drawTexture(shape.swapBackground(BACKGROUND_TEXTURE), x, y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         shape.setupEntityCrop(this.x, this.y);
+        int entityX = (int) shape.shiftEntityX(x + 51);
+        int entityY = (int) shape.shiftEntityY(y + 75);
         InventoryScreen.drawEntity(
             graphics,
-            (int) shape.shiftEntityX(x + 51),
-            (int) shape.shiftEntityY(y + 75),
+            entityX - 25,
+            entityY - 70,
+            entityX + 25,
+            entityY,
             30,
-            shape.shiftEntityX((float)(x + 51) - mouseX),
-            shape.shiftEntityY((float)(y + 75 - 50) - mouseY),
+            0.0625F,
+            (float) mouseX,
+            (float) mouseY,
             this.client.player
         );
         shape.tearDownEntityCrop();

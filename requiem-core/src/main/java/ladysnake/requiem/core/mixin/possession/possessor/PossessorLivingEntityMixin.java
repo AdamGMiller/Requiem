@@ -68,7 +68,7 @@ public abstract class PossessorLivingEntityMixin extends PossessorEntityMixin {
     public abstract void setSprinting(boolean sprinting);
 
     @Invoker("getAttributeInstance")
-    public abstract @Nullable EntityAttributeInstance requiem$getAttributeInstance(EntityAttribute attribute);
+    public abstract @Nullable EntityAttributeInstance requiem$getAttributeInstance(net.minecraft.registry.Holder<EntityAttribute> attribute);
 
     @ModifyArg(method = "swimUpward", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/Vec3d;add(DDD)Lnet/minecraft/util/math/Vec3d;"), index = 1)
     private double updateSwimVelocity(double upwardsVelocity) {

@@ -34,8 +34,8 @@
  */
 package ladysnake.requiem.compat;
 
-import dev.onyxstudios.cca.api.v3.component.ComponentKey;
-import dev.onyxstudios.cca.api.v3.component.ComponentRegistry;
+import org.ladysnake.cca.api.v3.component.ComponentKey;
+import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.RequiemApi;
 import ladysnake.requiem.api.v1.RequiemPlayer;
@@ -79,7 +79,7 @@ public class BewitchmentCompat implements RequiemPlugin {
     @CalledThroughReflection
     public static void init() {
         RequiemApi.registerPlugin(new BewitchmentCompat());
-        Registry.register(BWRegistries.RITUAL_FUNCTION, new Identifier("requiem", "decay"), DECAY);
+        Registry.register(BWRegistries.RITUAL_FUNCTION, Identifier.of("requiem", "decay"), DECAY);
 
         RemnantStateChangeCallback.EVENT.register((player, state, cause) -> {
             if (!player.getWorld().isClient) {
@@ -100,7 +100,7 @@ public class BewitchmentCompat implements RequiemPlugin {
 
     @Override
     public void onRequiemInitialize() {
-        PossessionStartCallback.EVENT.register(new Identifier("requiem", "allow_familiars"), (target, possessor, simulate) -> {
+        PossessionStartCallback.EVENT.register(Identifier.of("requiem", "allow_familiars"), (target, possessor, simulate) -> {
             NbtCompound entityTag = new NbtCompound();
             target.saveSelfNbt(entityTag);
 

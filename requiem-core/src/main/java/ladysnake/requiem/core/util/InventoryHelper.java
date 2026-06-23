@@ -51,7 +51,7 @@ public final class InventoryHelper {
             } else {
                 dest.equipStack(slot, stuff);
                 if (dest instanceof MobEntity) {
-                    ((MobEntity) dest).setEquipmentDropChance(slot, 2.0F);
+                    ((MobEntity) dest).setDropChance(slot, 2.0F);
                 }
             }
             source.equipStack(slot, ItemStack.EMPTY);

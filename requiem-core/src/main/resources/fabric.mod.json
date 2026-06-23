@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "requiem-core",
+  "version": "${version}",
+  "name": "Requiem Core",
+  "description": "Requiem's core mechanics",
+  "icon": "skull_logo.png",
+  "license": "LGPL-3.0-or-later",
+  "environment": "*",
+  "authors": [
+    "Pyrofab"
+  ],
+  "contact": {
+    "sources": "https://github.com/Ladysnake/Requiem",
+    "issues": "https://github.com/Ladysnake/Requiem/issues"
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "requiem-api": "*"
+  },
+  "mixins": [
+    "mixins.requiem-core.common.json",
+    {
+      "config": "mixins.requiem-core.client.json",
+      "environment": "client"
+    }
+  ],
+  "custom": {
+    "modmenu": {
+      "parent": {
+        "id": "requiem",
+        "name": "Requiem",
+        "description": "Death revamped and ethereal powers",
+        "icon": "skull_logo.png"
+      }
+    }
+  }
+}

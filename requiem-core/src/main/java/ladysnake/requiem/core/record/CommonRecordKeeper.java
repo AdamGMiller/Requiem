@@ -114,7 +114,7 @@ public class CommonRecordKeeper implements GlobalRecordKeeper {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, net.minecraft.registry.HolderLookup.Provider registryLookup) {
         tag.getList("records", NbtElement.COMPOUND_TYPE).stream()
             .mapMulti(MoreStreams.instanceOf(NbtCompound.class))
             .forEach(nbt -> DataResults.ifPresentOrElse(
@@ -157,7 +157,7 @@ public class CommonRecordKeeper implements GlobalRecordKeeper {
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, net.minecraft.registry.HolderLookup.Provider registryLookup) {
         NbtList list = new NbtList();
         for (GlobalRecord anchor : this.records.values()) {
             list.add(anchor.toTag());

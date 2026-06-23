@@ -22,7 +22,7 @@ import ladysnake.requiem.api.v1.entity.ability.DirectAbility;
 import ladysnake.requiem.api.v1.entity.ability.MobAbilityController;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
@@ -72,12 +72,12 @@ public class DummyMobAbilityController implements MobAbilityController {
     }
 
     @Override
-    public void applySyncPacket(PacketByteBuf buf) {
+    public void applySyncPacket(RegistryByteBuf buf) {
         // NO-OP
     }
 
     @Override
-    public void writeSyncPacket(PacketByteBuf packetByteBuf, ServerPlayerEntity serverPlayerEntity) {
+    public void writeSyncPacket(RegistryByteBuf RegistryByteBuf, ServerPlayerEntity serverPlayerEntity) {
         // NO-OP
     }
 

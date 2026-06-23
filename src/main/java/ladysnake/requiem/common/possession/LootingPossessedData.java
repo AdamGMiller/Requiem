@@ -100,7 +100,7 @@ public class LootingPossessedData extends PossessedDataBase {
 
     private Identifier getLootTable() {
         Identifier identifier = Registries.ENTITY_TYPE.getId(this.holder.getType());
-        return new Identifier(identifier.getNamespace(), "requiem/possession/" + identifier.getPath());
+        return Identifier.of(identifier.getNamespace(), "requiem/possession/" + identifier.getPath());
     }
 
     @Override

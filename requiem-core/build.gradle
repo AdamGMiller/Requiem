@@ -1,33 +1,16 @@
 archivesBaseName = "requiem-core"
-group = rootProject.group
 
 dependencies {
     api project(path: ":requiem-api", configuration: "namedElements")
-    api(project(path: ":requiem-core:vaquero", configuration: "namedElements"))
-    modImplementation(libs.playerAbilityLib) {
-        exclude group: "net.fabricmc"
-    }
-    modImplementation(libs.locki) {
-        exclude group: "net.fabricmc"
-    }
-    modImplementation(libs.cca.base) {
-        exclude group: "net.fabricmc"
-    }
-    modImplementation(libs.blabber) {
-        exclude group: "net.fabricmc"
-    }
-    modImplementation(libs.fabricPermissionsApi) {
-        exclude group: "net.fabricmc"
-    }
-    modImplementation(libs.reachEntityAttributes) {
-        exclude group: "net.fabricmc"
-    }
+    api project(path: ":requiem-core:vaquero", configuration: "namedElements")
+
+    modImplementation("io.github.ladysnake:PlayerAbilityLib:${rootProject.pal_version}") { exclude group: "net.fabricmc" }
+    api project(path: ":locki", configuration: "namedElements")
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake:blabber:${rootProject.blabber_version}") { exclude group: "net.fabricmc" }
+    modImplementation("me.lucko:fabric-permissions-api:${rootProject.fpa_version}") { exclude group: "net.fabricmc" }
+    modImplementation("com.jamieswhiteshirt:reach-entity-attributes:${rootProject.rea_version}") { exclude group: "net.fabricmc" }
 }
 
 remapJar.dependsOn(project(":requiem-api").tasks.remapJar)
-
-chenille {
-    configurePublishing {
-        withLadysnakeMaven()
-    }
-}

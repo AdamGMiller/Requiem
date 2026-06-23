@@ -1,13 +1,7 @@
 pluginManagement {
     repositories {
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
-        maven {
-            name = 'Quilt'
-            url = 'https://maven.quiltmc.org/repository/release'
-        }
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        maven { name = 'Quilt'; url = 'https://maven.quiltmc.org/repository/release' }
         gradlePluginPortal()
         mavenCentral()
         mavenLocal()
@@ -16,5 +10,8 @@ pluginManagement {
 
 rootProject.name = 'requiem'
 
-// Incremental port: only requiem-api enabled for now.
+// Incremental port.
 include 'requiem-api'
+include 'requiem-core'
+include 'requiem-core:vaquero'
+include 'locki'

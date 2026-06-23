@@ -47,11 +47,12 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.resource.ResourceManager;
+import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Pair;
 import net.minecraft.util.profiler.Profiler;
-import org.quiltmc.qsl.resource.loader.api.reloader.SimpleResourceReloader;
+import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
 
 import javax.annotation.Nullable;
 import java.io.IOException;
@@ -60,10 +61,8 @@ import java.io.Reader;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
-public final class ResurrectionDataLoader implements SimpleResourceReloader<List<Pair<Identifier, JsonObject>>> {
+public final class ResurrectionDataLoader extends SinglePreparationResourceReloader<List<Pair<Identifier, JsonObject>>> implements IdentifiableResourceReloadListener {
     public static final ResurrectionDataLoader INSTANCE = new ResurrectionDataLoader();
 
     public static final Gson GSON = new GsonBuilder()
@@ -93,37 +92,33 @@ public final class ResurrectionDataLoader implements SimpleResourceReloader<List
     }
 
     @Override
-    public CompletableFuture<List<Pair<Identifier, JsonObject>>> load(ResourceManager manager, Profiler profiler, Executor executor) {
-        return CompletableFuture.supplyAsync(() -> {
-            List<Pair<Identifier, JsonObject>> resurrectionData = new ArrayList<>();
-            manager.findResources("requiem_resurrections", (res) -> res.getPath().endsWith(".json")).forEach((location, resource) -> {
-                try (Reader in = new InputStreamReader(resource.open())) {
-                    resurrectionData.add(new Pair<>(location, GSON.fromJson(in, JsonObject.class)));
-                } catch (IOException | JsonParseException e) {
-                    RequiemCore.LOGGER.error("[Requiem] Could not read resurrection data from {}", location, e);
-                }
-            });
-            return resurrectionData;
-        }, executor);
-    }
-
-    @Override
-    public CompletableFuture<Void> apply(List<Pair<Identifier, JsonObject>> resurrectionData, ResourceManager resourceManager, Profiler profiler, Executor executor) {
-        return CompletableFuture.runAsync(() -> {
-            this.resurrectionData.clear();
-            for (Pair<Identifier, JsonObject> resurrectionDatum : resurrectionData) {
-                try {
-                    this.resurrectionData.add(ResurrectionData.deserialize(resurrectionDatum.getRight()));
-                } catch (JsonParseException e) {
-                    RequiemCore.LOGGER.error("[Requiem] Could not read resurrection data from {}", resurrectionDatum.getLeft(), e);
-                }
+    protected List<Pair<Identifier, JsonObject>> prepare(ResourceManager manager, Profiler profiler) {
+        List<Pair<Identifier, JsonObject>> resurrectionData = new ArrayList<>();
+        manager.findResources("requiem_resurrections", (res) -> res.getPath().endsWith(".json")).forEach((location, resource) -> {
+            try (Reader in = new InputStreamReader(resource.open())) {
+                resurrectionData.add(new Pair<>(location, GSON.fromJson(in, JsonObject.class)));
+            } catch (IOException | JsonParseException e) {
+                RequiemCore.LOGGER.error("[Requiem] Could not read resurrection data from {}", location, e);
             }
-            Collections.sort(this.resurrectionData);
-        }, executor);
+        });
+        return resurrectionData;
     }
 
     @Override
-    public Identifier getQuiltId() {
+    protected void apply(List<Pair<Identifier, JsonObject>> resurrectionData, ResourceManager resourceManager, Profiler profiler) {
+        this.resurrectionData.clear();
+        for (Pair<Identifier, JsonObject> resurrectionDatum : resurrectionData) {
+            try {
+                this.resurrectionData.add(ResurrectionData.deserialize(resurrectionDatum.getRight()));
+            } catch (JsonParseException e) {
+                RequiemCore.LOGGER.error("[Requiem] Could not read resurrection data from {}", resurrectionDatum.getLeft(), e);
+            }
+        }
+        Collections.sort(this.resurrectionData);
+    }
+
+    @Override
+    public Identifier getFabricId() {
         return RequiemCore.id("resurrection");
     }
 }

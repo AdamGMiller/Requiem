@@ -18,11 +18,11 @@
 package org.ladysnake.vaquero.impl.jump;
 
 import com.google.common.base.Preconditions;
-import dev.onyxstudios.cca.api.v3.component.TransientComponent;
+import org.ladysnake.cca.api.v3.component.TransientComponent;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.passive.HorseBaseEntity;
+import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
 import net.minecraft.sound.SoundCategory;
@@ -42,7 +42,7 @@ public class DummyJumpingMount implements ExternalJumpingMount, TransientCompone
     protected final LivingEntity mob;
     private final SoundEvent stepSound;
     private float jumpStrength;
-    /**@see HorseBaseEntity#isInAir()*/
+    /**@see AbstractHorseEntity#isInAir()*/
     private boolean inAir;
     private final double baseJumpStrength;
     private final Function<LivingEntity, @Nullable PlayerEntity> getPlayer;
@@ -130,6 +130,6 @@ public class DummyJumpingMount implements ExternalJumpingMount, TransientCompone
         this.inAir = false;
 
         // Apparently this packet never gets sent under normal conditions in vanilla
-        MinecraftClient.getInstance().player.networkHandler.sendPacket(new ClientCommandC2SPacket(this.mob, ClientCommandC2SPacket.Mode.STOP_RIDING_JUMP));
+        MinecraftClient.getInstance().player.networkHandler.send(new ClientCommandC2SPacket(this.mob, ClientCommandC2SPacket.Mode.STOP_RIDING_JUMP));
     }
 }

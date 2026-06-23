@@ -34,7 +34,7 @@
  */
 package ladysnake.requiem.core.possession;
 
-import dev.onyxstudios.cca.api.v3.component.sync.AutoSyncedComponent;
+import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 import ladysnake.requiem.api.v1.event.requiem.SoulboundStackCheckCallback;
 import ladysnake.requiem.api.v1.possession.Possessable;
 import ladysnake.requiem.api.v1.possession.PossessedData;
@@ -48,7 +48,9 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.packet.s2c.play.SelectedSlotUpdateS2CPacket;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Util;
 import org.jetbrains.annotations.Nullable;
@@ -110,7 +112,7 @@ public abstract class PossessedDataBase implements PossessedData, AutoSyncedComp
                 }
                 this.inventory = null;
                 inventory.selectedSlot = this.selectedSlot;
-                ((ServerPlayerEntity) inventory.player).networkHandler.sendPacket(new SelectedSlotUpdateS2CPacket(inventory.selectedSlot));
+                ((ServerPlayerEntity) inventory.player).networkHandler.send(new SelectedSlotUpdateS2CPacket(inventory.selectedSlot));
             }
         }
     }
@@ -135,21 +137,24 @@ public abstract class PossessedDataBase implements PossessedData, AutoSyncedComp
 
     @Override
     public void copyFrom(PossessedData original) {
-        this.readFromNbt(Util.make(new NbtCompound(), original::writeToNbt));
+        HolderLookup.Provider registries = this.holder.getWorld().getRegistryManager();
+        NbtCompound tag = new NbtCompound();
+        original.writeToNbt(tag, registries);
+        this.readFromNbt(tag, registries);
     }
 
     @Override
-    public void writeSyncPacket(PacketByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
         buf.writeBoolean(this.convertedUnderPossession);
     }
 
     @Override
-    public void applySyncPacket(PacketByteBuf buf) {
+    public void applySyncPacket(RegistryByteBuf buf) {
         this.convertedUnderPossession = buf.readBoolean();
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, net.minecraft.registry.HolderLookup.Provider registryLookup) {
         if (tag.contains("hunger_data", NbtType.COMPOUND)) {
             this.hungerData = tag.getCompound("hunger_data");
         }
@@ -157,7 +162,7 @@ public abstract class PossessedDataBase implements PossessedData, AutoSyncedComp
         if (tag.contains("inventory_size", NbtType.NUMBER)) {
             NbtList items = tag.getList("inventory", NbtType.COMPOUND);
             this.inventory = new OrderedInventory(tag.getInt("inventory_size"));
-            this.inventory.readNbtList(items);
+            this.inventory.readNbtList(items, registryLookup);
         }
 
         this.selectedSlot = tag.getInt("selected_slot");
@@ -168,15 +173,15 @@ public abstract class PossessedDataBase implements PossessedData, AutoSyncedComp
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, net.minecraft.registry.HolderLookup.Provider registryLookup) {
         if (this.hungerData != null) {
             PlayerEntity possessor = ((Possessable) this.holder).getPossessor();
             if (possessor != null) possessor.getHungerManager().writeNbt(this.hungerData);
-            tag.put("hunger_data", this.hungerData.copy());
+            tag.put("hunger_data", this.hungerData.shallowCopy());
         }
         if (this.inventory != null) {
             tag.putInt("inventory_size", this.inventory.size());
-            tag.put("inventory", this.inventory.toNbtList());
+            tag.put("inventory", this.inventory.toNbtList(registryLookup));
         }
 
         tag.putInt("selected_slot", this.selectedSlot);

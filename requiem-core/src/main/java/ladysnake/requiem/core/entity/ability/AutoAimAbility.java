@@ -70,6 +70,6 @@ public class AutoAimAbility<E extends LivingEntity> extends IndirectAbilityBase<
 
     private Box getSearchBox() {
         double range = this.searchRangeX;
-        return this.owner.getBoundingBox().expand(range, searchRangeY, range);
+        return this.owner.getBounds().expand(range, searchRangeY, range);
     }
 }

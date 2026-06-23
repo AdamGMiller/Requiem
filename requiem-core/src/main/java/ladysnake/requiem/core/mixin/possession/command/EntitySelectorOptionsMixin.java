@@ -66,7 +66,7 @@ public abstract class EntitySelectorOptionsMixin {
         putOption("requiem:possessor", reader -> {
             boolean negated = reader.readNegationCharacter();
             String expectedName = reader.getReader().readString();
-            reader.setPredicate((entity) -> {
+            reader.addPredicate((entity) -> {
                 if (!(entity instanceof Possessable)) {
                     return false;
                 } else {

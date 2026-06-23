@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "vaquero",
+  "version": "${version}",
+  "name": "Vaquero",
+  "description": "Library for riding anything",
+  "license": "LGPL-3.0-or-later",
+  "environment": "*",
+  "authors": [
+    "Pyrofab"
+  ],
+  "contact": {
+    "sources": "https://github.com/Ladysnake/Requiem",
+    "issues": "https://github.com/Ladysnake/Requiem/issues"
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21"
+  },
+  "entrypoints": {
+    "main": [
+      "org.ladysnake.vaquero.impl.Vaquero"
+    ]
+  },
+  "mixins": [
+    "mixins.vaquero.common.json",
+    {
+      "config": "mixins.vaquero.client.json",
+      "environment": "client"
+    }
+  ],
+  "custom": {
+    "modmenu": {
+      "badges": [
+        "library"
+      ],
+      "parent": {
+        "id": "requiem",
+        "name": "Requiem",
+        "description": "Death revamped and ethereal powers",
+        "icon": "skull_logo.png"
+      }
+    }
+  }
+}

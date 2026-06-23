@@ -39,16 +39,17 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.Holder;
 import net.minecraft.registry.Registries;
 
 import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
 public class PossessionDelegatingModifier implements NonDeterministicModifier {
-    private final EntityAttribute attribute;
+    private final Holder<EntityAttribute> attribute;
     private final Supplier<LivingEntity> handler;
 
-    public PossessionDelegatingModifier(EntityAttribute attribute, Supplier<LivingEntity> handler) {
+    public PossessionDelegatingModifier(Holder<EntityAttribute> attribute, Supplier<LivingEntity> handler) {
         this.attribute = attribute;
         this.handler = handler;
     }
@@ -59,13 +60,13 @@ public class PossessionDelegatingModifier implements NonDeterministicModifier {
 
     public static void replaceAttributes(LivingEntity e, Supplier<LivingEntity> entitySupplier) {
         // Replace every registered attribute
-        for (EntityAttribute attribute : Registries.ENTITY_ATTRIBUTE) {
+        Registries.ENTITY_ATTRIBUTE.holders().forEach(attribute -> {
             // Note: this fills the attribute map for the player, whether this is an issue is to be determined
             EntityAttributeInstance current = e.getAttributeInstance(attribute);
             if (current != null) {
                 ((NonDeterministicAttribute) current).addFinalModifier(new PossessionDelegatingModifier(current.getAttribute(), entitySupplier));
             }
-        }
+        });
     }
 
     /**
