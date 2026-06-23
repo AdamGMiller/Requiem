@@ -65,7 +65,7 @@ public abstract class PossessableEntityMixin implements ProtoPossessable {
         }
     }
 
-    @Inject(method = "isServer", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isLogicalSideForUpdatingMovement", at = @At("HEAD"), cancellable = true)
     private void canMoveVoluntarily(CallbackInfoReturnable<Boolean> cir) {
         if (this.isBeingPossessed()) {
             cir.setReturnValue(false);
