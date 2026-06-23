@@ -45,7 +45,7 @@ import ladysnake.requiem.client.GameRendererAccessor;
 import ladysnake.requiem.common.tag.RequiemBlockTags;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.hud.InGameOverlayRenderer;
+import net.minecraft.client.gui.hud.in_game.InGameOverlayRenderer;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.util.math.MatrixStack;

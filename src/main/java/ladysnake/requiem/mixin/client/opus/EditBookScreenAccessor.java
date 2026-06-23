@@ -35,8 +35,8 @@
 package ladysnake.requiem.mixin.client.opus;
 
 import net.minecraft.client.gui.screen.ingame.BookEditScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.PageTurnWidget;
+import net.minecraft.client.gui.widget.button.ButtonWidget;
+import net.minecraft.client.gui.widget.button.PageTurnButtonWidget;
 import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -46,9 +46,9 @@ import java.util.List;
 @Mixin(BookEditScreen.class)
 public interface EditBookScreenAccessor {
     @Accessor
-    PageTurnWidget getPreviousPageButton();
+    PageTurnButtonWidget getPreviousPageButton();
     @Accessor
-    PageTurnWidget getNextPageButton();
+    PageTurnButtonWidget getNextPageButton();
     @Accessor
     ButtonWidget getDoneButton();
     @Accessor

@@ -81,9 +81,9 @@ public class SoulEntity extends Entity {
     }
 
     @Override
-    protected void initDataTracker() {
-        this.getDataTracker().startTracking(NEXT_TARGET, Optional.empty());
-        this.getDataTracker().startTracking(SPEED_MODIFIER, 0f);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(NEXT_TARGET, Optional.empty());
+        builder.add(SPEED_MODIFIER, 0f);
     }
 
     @Override
@@ -137,7 +137,7 @@ public class SoulEntity extends Entity {
             }
 
             if (random.nextInt(20) == 0) {
-                this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.PARTICLE_SOUL_ESCAPE, SoundCategory.AMBIENT, 1.0f, 1.5f, true);
+                this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.PARTICLE_SOUL_ESCAPE.value(), SoundCategory.AMBIENT, 1.0f, 1.5f, true);
             }
         }
     }
@@ -193,7 +193,7 @@ public class SoulEntity extends Entity {
                     this.getWorld().addParticle(new WispTrailParticleEffect(1.0f, 1.0f, 1.0f, -0.1f, -0.01f, 0.0f), this.getX() + random.nextGaussian() / 15, this.getY() + random.nextGaussian() / 15, this.getZ() + random.nextGaussian() / 15, 0, 0.2d, 0);
                     this.getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, Blocks.SOUL_SAND.getDefaultState()), this.getX() + random.nextGaussian() / 10, this.getY() + random.nextGaussian() / 10, this.getZ() + random.nextGaussian() / 10, random.nextGaussian() / 20, random.nextGaussian() / 20, random.nextGaussian() / 20);
                 }
-                this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.PARTICLE_SOUL_ESCAPE, SoundCategory.AMBIENT, 1.0f, 1.5f, true);
+                this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), SoundEvents.PARTICLE_SOUL_ESCAPE.value(), SoundCategory.AMBIENT, 1.0f, 1.5f, true);
                 this.getWorld().playSound(this.getX(), this.getY(), this.getZ(), this.getDisintegrationSound(), SoundCategory.AMBIENT, 1.0f, 1.0f, true);
             }
             default -> super.handleStatus(status);

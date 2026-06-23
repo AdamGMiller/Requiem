@@ -38,24 +38,15 @@ import ladysnake.requiem.common.item.DemonSoulVesselItem;
 import net.minecraft.client.gui.screen.ingame.BookScreen;
 import net.minecraft.text.Text;
 
-public class WrittenOpusContents implements BookScreen.Contents {
-    private final Text magicSentence;
+import java.util.List;
 
-    public WrittenOpusContents(DemonSoulVesselItem book) {
-        this.magicSentence = Text.translatable(book.getRemnantType().getConversionBookSentence())
+public final class WrittenOpusContents {
+    private WrittenOpusContents() {
+    }
+
+    public static BookScreen.Contents create(DemonSoulVesselItem book) {
+        Text magicSentence = Text.translatable(book.getRemnantType().getConversionBookSentence())
                 .formatted(book.getTooltipColor());
-    }
-
-    @Override
-    public int getPageCount() {
-        return 1;
-    }
-
-    @Override
-    public Text getPageUnchecked(int lineNo) {
-        if (lineNo == 0) {
-            return this.magicSentence;
-        }
-        return null;
+        return new BookScreen.Contents(List.of(magicSentence));
     }
 }

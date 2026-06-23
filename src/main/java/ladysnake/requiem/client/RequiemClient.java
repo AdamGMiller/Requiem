@@ -58,6 +58,7 @@ import ladysnake.requiem.common.entity.RequiemEntities;
 import ladysnake.requiem.common.entity.effect.RequiemStatusEffects;
 import ladysnake.requiem.common.particle.RequiemParticleTypes;
 import ladysnake.requiem.common.screen.RequiemScreenHandlers;
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -79,23 +80,21 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
-import org.quiltmc.loader.api.ModContainer;
 
 import java.util.Map;
 
-public final class RequiemClient {
+@CalledThroughReflection
+public final class RequiemClient implements ClientModInitializer {
 
     public static final Identifier CRAFTING_BUTTON_TEXTURE = Requiem.id("textures/gui/crafting_button.png");
     public static final Identifier SOULBOUND_BACKGROUND = Requiem.id("textures/gui/soulbound_background.png");
 
-    private static final RequiemClient INSTANCE = new RequiemClient();
-
-    @CalledThroughReflection
-    public static void onInitializeClient(ModContainer mod) {
-        INSTANCE.init();
-    }
+    private static RequiemClient INSTANCE;
 
     public static RequiemClient instance() {
+        if (INSTANCE == null) {
+            INSTANCE = new RequiemClient();
+        }
         return INSTANCE;
     }
 
@@ -109,7 +108,7 @@ public final class RequiemClient {
     private final ShadowPlayerFx shadowPlayerFxRenderer;
     private final ZaWorldFx worldFreezeFxRenderer;
 
-    private RequiemClient() {
+    public RequiemClient() {
         this.messageHandler = new ClientMessageHandler(this);
         this.listener = new RequiemClientListener(this);
         this.targetHandler = new RequiemTargetHandler();
@@ -118,6 +117,9 @@ public final class RequiemClient {
         this.statusEffectSpriteManager = new RequiemStatusEffectSpriteManager();
         this.shadowPlayerFxRenderer = new ShadowPlayerFx();
         this.worldFreezeFxRenderer = new ZaWorldFx();
+        if (INSTANCE == null) {
+            INSTANCE = this;
+        }
     }
 
     public RequiemStatusEffectSpriteManager statusEffectSpriteManager() {
@@ -136,7 +138,9 @@ public final class RequiemClient {
         return requiemFxRenderer;
     }
 
-    private void init() {
+    @Override
+    public void onInitializeClient() {
+        INSTANCE = this;
         this.registerBlockModels();
         this.registerEntityModels();
         this.registerBlockEntityRenderers();
@@ -192,14 +196,14 @@ public final class RequiemClient {
         registry.register(RequiemParticleTypes.ENTITY_DUST, new EntityDustParticle.Factory());
         registry.register(RequiemParticleTypes.OBELISK_SOUL, SoulParticle.Factory::new);
         registry.register(RequiemParticleTypes.SOUL_TRAIL, WispTrailParticle.Factory::new);
-        registry.register(RequiemParticleTypes.PENANCE, SpellParticle.EntityFactory::new);
+        registry.register(RequiemParticleTypes.PENANCE, SpellParticle.DefaultFactory::new);
     }
 
     private void registerModelPredicates() {
     }
 
     private void registerSprites() {
-        this.statusEffectSpriteManager().registerAltSprites(RequiemStatusEffects.ATTRITION, 4);
+        this.statusEffectSpriteManager().registerAltSprites(RequiemStatusEffects.ATTRITION.value(), 4);
     }
 
     private void registerEntityModels() {

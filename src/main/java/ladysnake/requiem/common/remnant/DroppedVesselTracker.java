@@ -50,6 +50,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import org.jetbrains.annotations.Contract;
@@ -119,14 +120,14 @@ public class DroppedVesselTracker implements Component {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         if (tag.containsUuid("record_id")) {
             this.anchorUuid = tag.getUuid("record_id");
         }
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         if (this.anchorUuid != null) {
             tag.putUuid("record_id", this.anchorUuid);
         }

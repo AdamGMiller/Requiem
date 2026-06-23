@@ -83,9 +83,9 @@ public class ReleasedSoulEntity extends SoulEntity {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.getDataTracker().startTracking(BODY_STATUS, BODY_FOUND);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(BODY_STATUS, BODY_FOUND);
     }
 
     @Override
@@ -149,7 +149,7 @@ public class ReleasedSoulEntity extends SoulEntity {
     private boolean isCollidingWithOwner() {
         return this.getOwnerRef()
             .flatMap(ptr -> ptr.resolve(((ServerWorld)this.getWorld()).getServer()))
-            .filter(e -> e.getBoundingBox().intersects(this.getBoundingBox()))
+            .filter(e -> e.getBounds().intersects(this.getBounds()))
             .isPresent();
     }
 

@@ -34,7 +34,6 @@
  */
 package ladysnake.requiem.common.particle;
 
-import com.mojang.serialization.Codec;
 import ladysnake.requiem.Requiem;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.particle.DefaultParticleType;
@@ -46,19 +45,9 @@ public final class RequiemParticleTypes {
     public static final DefaultParticleType ATTRITION = FabricParticleTypes.simple(false);
     public static final DefaultParticleType ATTUNED = FabricParticleTypes.simple(false);
     public static final DefaultParticleType CURE = FabricParticleTypes.simple(false);
-    public static final ParticleType<RequiemEntityParticleEffect> ENTITY_DUST = new ParticleType<>(false, RequiemEntityParticleEffect.PARAMETERS_FACTORY) {
-        @Override
-        public Codec<RequiemEntityParticleEffect> getCodec() {
-            return RequiemEntityParticleEffect.codec(this);
-        }
-    };
+    public static final ParticleType<RequiemEntityParticleEffect> ENTITY_DUST = FabricParticleTypes.complex(false, RequiemEntityParticleEffect.CODEC, RequiemEntityParticleEffect.PACKET_CODEC);
     public static final DefaultParticleType GHOST = FabricParticleTypes.simple(true);
-    public static final ParticleType<WispTrailParticleEffect> SOUL_TRAIL = new ParticleType<>(true, WispTrailParticleEffect.PARAMETERS_FACTORY) {
-        @Override
-        public Codec<WispTrailParticleEffect> getCodec() {
-            return WispTrailParticleEffect.CODEC;
-        }
-    };
+    public static final ParticleType<WispTrailParticleEffect> SOUL_TRAIL = FabricParticleTypes.complex(true, WispTrailParticleEffect.CODEC, WispTrailParticleEffect.PACKET_CODEC);
     public static final DefaultParticleType OBELISK_SOUL = FabricParticleTypes.simple(false);
     public static final DefaultParticleType PENANCE = FabricParticleTypes.simple(false);
 

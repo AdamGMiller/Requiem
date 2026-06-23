@@ -73,15 +73,16 @@ public class ReclamationStatusEffect extends StatusEffect implements StickyStatu
     }
 
     @Override
-    public boolean canApplyUpdateEffect(int duration, int amplifier) {
+    public boolean shouldApplyUpdateEffect(int duration, int amplifier) {
         return duration == 1;
     }
 
     @Override
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
         if (!entity.getWorld().isClient()) {
             playersToHeal.put(entity, amplifier + 1);
         }
+        return true;
     }
 
     @Override

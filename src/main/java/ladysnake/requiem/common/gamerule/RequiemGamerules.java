@@ -41,9 +41,9 @@ import net.fabricmc.fabric.api.gamerule.v1.rule.EnumRule;
 import net.minecraft.world.GameRules;
 
 public class RequiemGamerules {
-    public static final GameRules.Key<GameRules.BooleanRule> SHOW_POSSESSOR_NAMETAG =
+    public static final GameRules.Key<GameRules.BooleanGameRule> SHOW_POSSESSOR_NAMETAG =
         register("showPossessorNameTag", GameRuleFactory.createBooleanRule(false, (server, rule) -> RequiemSyncedGamerules.KEY.sync(server.getScoreboard())), GameRules.Category.PLAYER);
-    public static final GameRules.Key<GameRules.BooleanRule> NO_CURE =
+    public static final GameRules.Key<GameRules.BooleanGameRule> NO_CURE =
         register("disableCure", GameRuleFactory.createBooleanRule(false), GameRules.Category.PLAYER);
     public static final GameRules.Key<EnumRule<StartingRemnantType>> STARTING_SOUL_MODE =
         register("startingRemnantType", GameRuleFactory.createEnumRule(StartingRemnantType.CHOOSE, (server, rule) -> RequiemSyncedGamerules.KEY.sync(server.getScoreboard())), GameRules.Category.PLAYER);
@@ -51,14 +51,14 @@ public class RequiemGamerules {
         register("possessionKeepInventory", GameRuleFactory.createEnumRule(PossessionKeepInventory.NEVER), GameRules.Category.PLAYER);
     public static final GameRules.Key<EnumRule<PossessionDetection>> POSSESSION_DETECTION =
         register("possessionDetection", GameRuleFactory.createEnumRule(PossessionDetection.NORMAL), GameRules.Category.MOBS);
-    public static final GameRules.Key<GameRules.BooleanRule> DROP_VESSEL_ON_DISCONNECT =
+    public static final GameRules.Key<GameRules.BooleanGameRule> DROP_VESSEL_ON_DISCONNECT =
         register("dropVesselOnDisconnect", GameRuleFactory.createBooleanRule(false), GameRules.Category.PLAYER);
 
     public static void init() {
         // static init
     }
 
-    private static <T extends GameRules.Rule<T>> GameRules.Key<T> register(String name, GameRules.Type<T> type, GameRules.Category category) {
+    private static <T extends GameRules.AbstractGameRule<T>> GameRules.Key<T> register(String name, GameRules.Type<T> type, GameRules.Category category) {
         return GameRuleRegistry.register(Requiem.MOD_ID + ":" + name, category, type);
     }
 }

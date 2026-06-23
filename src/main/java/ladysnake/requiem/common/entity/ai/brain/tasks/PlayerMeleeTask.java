@@ -36,11 +36,9 @@ package ladysnake.requiem.common.entity.ai.brain.tasks;
 
 import baritone.api.fakeplayer.FakeServerPlayerEntity;
 import com.google.common.collect.ImmutableMap;
-import com.jamieswhiteshirt.reachentityattributes.ReachEntityAttributes;
 import ladysnake.requiem.core.util.RayHelper;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
@@ -61,7 +59,7 @@ public class PlayerMeleeTask extends Task<FakeServerPlayerEntity> {
     }
 
     public static double getAttackRange(LivingEntity attacker) {
-        return ReachEntityAttributes.getAttackRange(attacker, 3.);
+        return attacker.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
     }
 
     @Override
@@ -103,12 +101,7 @@ public class PlayerMeleeTask extends Task<FakeServerPlayerEntity> {
      */
     public static float estimateDamage(PlayerEntity player, Entity target) {
         float baseDamage = (float) player.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE);
-        float enchantmentBonus;
-        if (target instanceof LivingEntity) {
-            enchantmentBonus = EnchantmentHelper.getAttackDamage(player.getMainHandStack(), ((LivingEntity) target).getGroup());
-        } else {
-            enchantmentBonus = EnchantmentHelper.getAttackDamage(player.getMainHandStack(), EntityGroup.DEFAULT);
-        }
+        float enchantmentBonus = EnchantmentHelper.getDamage((ServerWorld) player.getWorld(), player.getMainHandStack(), target, player.getDamageSources().playerAttack(player), baseDamage) - baseDamage;
 
         float i = player.getAttackCooldownProgress(0.5F);
         baseDamage *= 0.2F + i * i * 0.8F;

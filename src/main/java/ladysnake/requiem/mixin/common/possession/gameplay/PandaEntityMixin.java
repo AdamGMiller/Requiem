@@ -104,7 +104,7 @@ public abstract class PandaEntityMixin extends AnimalEntity implements Possessab
 
     @Intrinsic  // If someone else redefines this method, just let them do whatever
     @Override
-    public EntityDimensions getDimensions(EntityPose pose) {
-        return super.getDimensions(pose).scaled(1, 1 + this.scaredAnimationProgress * 0.85f);
+    public EntityDimensions getDefaultDimensions(EntityPose pose) {
+        return super.getDefaultDimensions(pose).scaled(1, 1 + this.scaredAnimationProgress * 0.85f);
     }
 }

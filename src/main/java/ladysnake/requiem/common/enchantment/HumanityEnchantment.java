@@ -34,43 +34,20 @@
  */
 package ladysnake.requiem.common.enchantment;
 
-import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentTarget;
-import net.minecraft.entity.EquipmentSlot;
+public final class HumanityEnchantment {
+    public static final int MAX_LEVEL = 2;
+    public static final int MIN_COST_BASE = 10;
+    public static final int COST_PER_LEVEL = 10;
+    public static final int MAX_COST_OFFSET = 15;
 
-public class HumanityEnchantment extends Enchantment {
-    protected HumanityEnchantment(Rarity weight, EnchantmentTarget type, EquipmentSlot[] slotTypes) {
-        super(weight, type, slotTypes);
+    private HumanityEnchantment() {
     }
 
-    @Override
-    public boolean isAvailableForEnchantedBookOffer() {
-        return false;
-    }
-
-    @Override
-    public boolean isAvailableForRandomSelection() {
-        return false;
-    }
-
-    @Override
-    public int getMinPower(int level) {
+    public static int getMinPower(int level) {
         return level * 10;
     }
 
-    @Override
-    public int getMaxPower(int level) {
-        return this.getMinPower(level) + 15;
+    public static int getMaxPower(int level) {
+        return getMinPower(level) + MAX_COST_OFFSET;
     }
-
-    @Override
-    public boolean isTreasure() {
-        return true;
-    }
-
-    @Override
-    public int getMaxLevel() {
-        return 2;
-    }
-
 }

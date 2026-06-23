@@ -51,6 +51,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 public final class SkeletonBoneComponent implements Component {
@@ -109,14 +110,14 @@ public final class SkeletonBoneComponent implements Component {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         if (tag.contains("replaced_bones")) {
             this.replacedBones = tag.getInt("replaced_bones");
         }
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         if (this.replacedBones > 0) {
             tag.putInt("replaced_bones", this.replacedBones);
         }

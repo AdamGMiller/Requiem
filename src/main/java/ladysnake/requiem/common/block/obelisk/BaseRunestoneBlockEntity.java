@@ -34,12 +34,16 @@
  */
 package ladysnake.requiem.common.block.obelisk;
 
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
@@ -86,20 +90,26 @@ public abstract class BaseRunestoneBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    protected void readNbtImpl(NbtCompound nbt, HolderLookup.Provider holderLookupProvider) {
+        super.readNbtImpl(nbt, holderLookupProvider);
 
         if (nbt.contains("custom_name", NbtElement.STRING_TYPE)) {
-            this.customName = Text.Serializer.fromJson(nbt.getString("custom_name"));
+            this.customName = TextCodecs.CODEC.parse(
+                holderLookupProvider.createSerializationContext(JsonOps.INSTANCE),
+                JsonParser.parseString(nbt.getString("custom_name"))
+            ).result().orElse(null);
         }
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, HolderLookup.Provider holderLookupProvider) {
+        super.writeNbt(nbt, holderLookupProvider);
 
         if (this.customName != null) {
-            nbt.putString("custom_name", Text.Serializer.toJson(this.customName));
+            nbt.putString("custom_name", TextCodecs.CODEC.encodeStart(
+                holderLookupProvider.createSerializationContext(JsonOps.INSTANCE),
+                this.customName
+            ).getOrThrow().toString());
         }
     }
 }

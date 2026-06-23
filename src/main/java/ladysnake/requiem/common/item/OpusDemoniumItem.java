@@ -36,8 +36,9 @@ package ladysnake.requiem.common.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.client.item.TooltipConfig;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.WritableBookItem;
 import net.minecraft.stat.Stats;
@@ -66,7 +67,7 @@ public class OpusDemoniumItem extends WritableBookItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> lines, TooltipContext ctx) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext ctx, List<Text> lines, TooltipConfig config) {
         addTooltipLine(lines, RequiemItems.SEALED_REMNANT_VESSEL);
         addTooltipLine(lines, RequiemItems.PURE_SOUL_VESSEL);
     }

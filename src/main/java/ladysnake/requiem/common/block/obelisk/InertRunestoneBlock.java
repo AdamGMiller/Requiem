@@ -34,6 +34,7 @@
  */
 package ladysnake.requiem.common.block.obelisk;
 
+import com.mojang.serialization.MapCodec;
 import ladysnake.requiem.api.v1.event.minecraft.BlockReplacedCallback;
 import ladysnake.requiem.common.block.RequiemBlockEntities;
 import ladysnake.requiem.common.item.RequiemItems;
@@ -47,13 +48,14 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.ItemInteractionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.random.RandomGenerator;
@@ -61,12 +63,18 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class InertRunestoneBlock extends BlockWithEntity {
+    public static final MapCodec<InertRunestoneBlock> CODEC = createCodec(InertRunestoneBlock::new);
     public static final BooleanProperty ACTIVATED = BooleanProperty.of("activated");
     public static final BooleanProperty HEAD = BooleanProperty.of("head");
 
     public InertRunestoneBlock(Settings settings) {
         super(settings);
         this.setDefaultState(this.stateManager.getDefaultState().with(ACTIVATED, false).with(HEAD, false));
+    }
+
+    @Override
+    protected MapCodec<? extends InertRunestoneBlock> getCodec() {
+        return CODEC;
     }
 
     public static void registerCallbacks() {
@@ -127,14 +135,14 @@ public class InertRunestoneBlock extends BlockWithEntity {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (player.getStackInHand(hand).getItem() == RequiemItems.DEBUG_ITEM) {
+    protected ItemInteractionResult onInteract(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (stack.getItem() == RequiemItems.DEBUG_ITEM) {
             if (!world.isClient && ObeliskMatcher.findObeliskOrigin(world, pos).map(world::getBlockEntity).orElse(null) instanceof RunestoneBlockEntity controller) {
                 player.sendMessage(Text.literal("Width: %d, Height: %d".formatted(controller.getCoreWidth(), controller.getCoreHeight())), true);
             }
-            return ActionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
-        return ActionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override

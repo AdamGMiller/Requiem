@@ -40,14 +40,16 @@ import ladysnake.requiem.api.v1.possession.Possessable;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
 import ladysnake.requiem.api.v1.remnant.StickyStatusEffect;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.attribute.AttributeContainer;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectType;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.Holder;
 
 import javax.annotation.Nonnegative;
+import java.util.function.BiConsumer;
 
 public class AttritionStatusEffect extends StatusEffect implements StickyStatusEffect {
     public static final int MAX_LEVEL = 3;
@@ -71,7 +73,7 @@ public class AttritionStatusEffect extends StatusEffect implements StickyStatusE
         addAttrition(target, amplifier, duration);
 
         if (expectedAmplifier > MAX_LEVEL && (!(target instanceof PlayerEntity) || target.getWorld().getProperties().isHardcore())) {
-            target.damage(target.getDamageSources().requiemSources().attritionHardcoreDeath(), Float.MAX_VALUE);
+            target.damage(((ladysnake.requiem.common.damage.DamageSourcesExt) target.getDamageSources()).requiemSources().attritionHardcoreDeath(), Float.MAX_VALUE);
         }
     }
 
@@ -96,7 +98,7 @@ public class AttritionStatusEffect extends StatusEffect implements StickyStatusE
         target.removeStatusEffect(RequiemStatusEffects.ATTRITION);
         StatusEffectReapplicator.KEY.maybeGet(target)
             .or(() -> StatusEffectReapplicator.KEY.maybeGet(((Possessable)target).getPossessor()))
-            .ifPresent(r -> r.definitivelyClear(RequiemStatusEffects.ATTRITION));
+            .ifPresent(r -> r.definitivelyClear(RequiemStatusEffects.ATTRITION.value()));
 
         if (amplifier >= 0) {
             addAttrition(target, amplifier, DEFAULT_DURATION);
@@ -108,8 +110,8 @@ public class AttritionStatusEffect extends StatusEffect implements StickyStatusE
     }
 
     @Override
-    public double adjustModifierAmount(int amplifier, EntityAttributeModifier entityAttributeModifier) {
-        return super.adjustModifierAmount(Math.min(amplifier, MAX_LEVEL), entityAttributeModifier);
+    public void createAttributeModifiers(int amplifier, BiConsumer<Holder<EntityAttribute>, EntityAttributeModifier> consumer) {
+        super.createAttributeModifiers(Math.min(amplifier, MAX_LEVEL), consumer);
     }
 
     @Override
@@ -126,9 +128,7 @@ public class AttritionStatusEffect extends StatusEffect implements StickyStatusE
     }
 
     @Override
-    public void onApplied(LivingEntity entity, AttributeContainer attributes, int amplifier) {
-        super.onApplied(entity, attributes, amplifier);
-
+    public void onEffectApplied(LivingEntity entity, int amplifier) {
         if (entity.getHealth() > entity.getMaxHealth()) {
             entity.setHealth(entity.getMaxHealth());
         }

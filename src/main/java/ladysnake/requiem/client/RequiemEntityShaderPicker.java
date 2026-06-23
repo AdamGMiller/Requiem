@@ -37,7 +37,7 @@ package ladysnake.requiem.client;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import ladysnake.requiem.common.tag.RequiemEntityTypeTags;
-import ladysnake.satin.api.event.PickEntityShaderCallback;
+import org.ladysnake.satin.api.event.PickEntityShaderCallback;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.ShaderEffect;

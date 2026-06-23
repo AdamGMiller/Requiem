@@ -64,7 +64,7 @@ public abstract class PlayerManagerMixin {
         argsOnly = true
     )
     private ServerPlayerEntity requiem$dropVessel(ServerPlayerEntity player) {
-        if (this.getServer().getGameRules().getBoolean(RequiemGamerules.DROP_VESSEL_ON_DISCONNECT)) {
+        if (this.getServer().getGameRules().getBooleanValue(RequiemGamerules.DROP_VESSEL_ON_DISCONNECT)) {
             return DroppedVesselTracker.get(player).dropVessel();
         }
         return player;

@@ -38,6 +38,9 @@ import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.block.ObeliskDescriptor;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketEncoder;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.screen.ScreenHandlerType;
@@ -46,13 +49,28 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 public final class RequiemScreenHandlers {
-    public static final ScreenHandlerType<RiftScreenHandler> RIFT_SCREEN_HANDLER = new ExtendedScreenHandlerType<>((syncId, inventory, buf) -> {
-        ObeliskDescriptor source = buf.decode(NbtOps.INSTANCE, ObeliskDescriptor.CODEC);
-        Set<ObeliskDescriptor> obeliskPositions = buf.readCollection(LinkedHashSet::new, b -> b.decode(NbtOps.INSTANCE, ObeliskDescriptor.CODEC));
-        return new RiftScreenHandler(syncId, source, obeliskPositions);
-    });
+    private static final PacketCodec<RegistryByteBuf, RiftScreenHandlerFactory.OpeningData> RIFT_OPENING_DATA_CODEC = PacketCodec.create(
+        (PacketEncoder<RegistryByteBuf, RiftScreenHandlerFactory.OpeningData>) RequiemScreenHandlers::writeRiftOpeningData,
+        RequiemScreenHandlers::readRiftOpeningData
+    );
+
+    public static final ScreenHandlerType<RiftScreenHandler> RIFT_SCREEN_HANDLER = new ExtendedScreenHandlerType<RiftScreenHandler, RiftScreenHandlerFactory.OpeningData>(
+        (syncId, inventory, data) -> new RiftScreenHandler(syncId, data.source(), data.knownObelisks()),
+        RIFT_OPENING_DATA_CODEC
+    );
 
     public static void init() {
         Registry.register(Registries.SCREEN_HANDLER_TYPE, Requiem.id("rift"), RIFT_SCREEN_HANDLER);
+    }
+
+    private static void writeRiftOpeningData(RegistryByteBuf buf, RiftScreenHandlerFactory.OpeningData data) {
+        buf.encode(NbtOps.INSTANCE, ObeliskDescriptor.CODEC, data.source());
+        buf.writeCollection(data.knownObelisks(), (b, o) -> b.encode(NbtOps.INSTANCE, ObeliskDescriptor.CODEC, o));
+    }
+
+    private static RiftScreenHandlerFactory.OpeningData readRiftOpeningData(RegistryByteBuf buf) {
+        ObeliskDescriptor source = buf.decode(NbtOps.INSTANCE, ObeliskDescriptor.CODEC);
+        Set<ObeliskDescriptor> obeliskPositions = buf.readCollection(LinkedHashSet::new, b -> b.decode(NbtOps.INSTANCE, ObeliskDescriptor.CODEC));
+        return new RiftScreenHandlerFactory.OpeningData(source, obeliskPositions);
     }
 }

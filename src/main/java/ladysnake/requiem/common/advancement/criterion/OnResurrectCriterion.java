@@ -34,50 +34,43 @@
  */
 package ladysnake.requiem.common.advancement.criterion;
 
-import com.google.gson.JsonObject;
-import ladysnake.requiem.common.advancement.criterion.OnResurrectCriterion.Conditions;
-import net.minecraft.advancement.criterion.AbstractCriterion;
-import net.minecraft.advancement.criterion.AbstractCriterionConditions;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.advancement.criterion.AbstractCriterionTrigger;
 import net.minecraft.entity.Entity;
-import net.minecraft.predicate.entity.AdvancementEntityPredicateDeserializer;
+import net.minecraft.loot.context.LootContext;
+import net.minecraft.predicate.ContextAwarePredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.unmapped.C_ctsfmifk;
-import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Nullable;
 
-import javax.annotation.Nullable;
+import java.util.Optional;
 
-public class OnResurrectCriterion extends AbstractCriterion<Conditions> {
-    private final Identifier id;
-
-    public OnResurrectCriterion(Identifier id) {
-        this.id = id;
-    }
-
+public class OnResurrectCriterion extends AbstractCriterionTrigger<OnResurrectCriterion.Conditions> {
     @Override
-    public Identifier getId() {
-        return this.id;
+    public Codec<Conditions> getCodec() {
+        return Conditions.CODEC;
     }
 
     public void handle(ServerPlayerEntity player, Entity body) {
         this.trigger(player, conditions -> conditions.test(player, body));
     }
 
-    @Override
-    public Conditions conditionsFromJson(JsonObject json, C_ctsfmifk playerPredicate, AdvancementEntityPredicateDeserializer ctx) {
-        return new Conditions(this.getId(), playerPredicate, EntityPredicate.method_8913(json.get("body")));
-    }
-
-    static class Conditions extends AbstractCriterionConditions {
-        private final EntityPredicate entity;
-
-        public Conditions(Identifier id, C_ctsfmifk playerPredicate, EntityPredicate entity) {
-            super(id, playerPredicate);
-            this.entity = entity;
-        }
+    public record Conditions(Optional<ContextAwarePredicate> player, Optional<ContextAwarePredicate> body) implements AbstractCriterionTrigger.Conditions {
+        public static final Codec<Conditions> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
+            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("body").forGetter(Conditions::body)
+        ).apply(instance, Conditions::new));
 
         public boolean test(ServerPlayerEntity player, @Nullable Entity body) {
-            return this.entity.test(player, body);
+            if (this.body.isEmpty()) {
+                return true;
+            }
+            if (body == null) {
+                return false;
+            }
+            LootContext lootContext = EntityPredicate.createAdvancementEntityLootContext(player, body);
+            return this.body.get().test(lootContext);
         }
     }
 }

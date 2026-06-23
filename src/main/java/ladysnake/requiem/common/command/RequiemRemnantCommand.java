@@ -99,7 +99,7 @@ public final class RequiemRemnantCommand {
         if (source.getEntity() == player) {
             source.sendFeedback(() -> Text.translatable("requiem:commands.remnant.set.success.self", type.getName()), true);
         } else {
-            if (source.getWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
+            if (source.getWorld().getGameRules().getBooleanValue(GameRules.SEND_COMMAND_FEEDBACK)) {
                 player.sendSystemMessage(Text.translatable("requiem:commands.remnant.set.target", type.getName()));
             }
 

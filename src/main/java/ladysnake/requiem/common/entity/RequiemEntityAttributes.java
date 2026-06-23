@@ -37,19 +37,20 @@ package ladysnake.requiem.common.entity;
 import ladysnake.requiem.Requiem;
 import net.minecraft.entity.attribute.ClampedEntityAttribute;
 import net.minecraft.entity.attribute.EntityAttribute;
+import net.minecraft.registry.Holder;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 
 public final class RequiemEntityAttributes {
-    public static final EntityAttribute SOUL_OFFENSE = new ClampedEntityAttribute(
-        "attribute.name.remnant.requiem.soul_offense", 15, 0, 1024
-    ).setTracked(true);
-    public static final EntityAttribute SOUL_DEFENSE = new ClampedEntityAttribute(
-        "attribute.name.remnant.requiem.soul_defense", 0, -1024, 1024
-    ).setTracked(true);
+    public static final Holder<EntityAttribute> SOUL_OFFENSE = Registry.registerHolder(
+        Registries.ENTITY_ATTRIBUTE, Requiem.id("soul_offense"),
+        new ClampedEntityAttribute("attribute.name.remnant.requiem.soul_offense", 15, 0, 1024).setTracked(true)
+    );
+    public static final Holder<EntityAttribute> SOUL_DEFENSE = Registry.registerHolder(
+        Registries.ENTITY_ATTRIBUTE, Requiem.id("soul_defense"),
+        new ClampedEntityAttribute("attribute.name.remnant.requiem.soul_defense", 0, -1024, 1024).setTracked(true)
+    );
 
     public static void init() {
-        Registry.register(Registries.ENTITY_ATTRIBUTE, Requiem.id("soul_offense"), RequiemEntityAttributes.SOUL_OFFENSE);
-        Registry.register(Registries.ENTITY_ATTRIBUTE, Requiem.id("soul_defense"), RequiemEntityAttributes.SOUL_DEFENSE);
     }
 }

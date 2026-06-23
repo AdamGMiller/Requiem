@@ -42,7 +42,6 @@ import ladysnake.requiem.common.block.obelisk.InertRunestoneBlock;
 import ladysnake.requiem.common.block.obelisk.ReclamationRunestoneBlock;
 import ladysnake.requiem.common.block.obelisk.RiftRunestoneBlock;
 import ladysnake.requiem.common.block.obelisk.RunestoneBlock;
-import ladysnake.requiem.common.entity.effect.RequiemStatusEffects;
 import ladysnake.requiem.common.item.RequiemItems;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -81,11 +80,15 @@ public final class RequiemBlocks {
     public static final StairsBlock TACHYLITE_STAIRS = makeStairs(TACHYLITE);
     public static final Block SCRAPED_TACHYLITE = makeVariant(TACHYLITE, "tachylite/scraped");
     public static final InertRunestoneBlock TACHYLITE_RUNESTONE = make(() -> new InertRunestoneBlock(AbstractBlock.Settings.copy(TACHYLITE)), "tachylite/runestone", ItemGroups.BUILDING_BLOCKS);
-    public static final ExperienceDroppingBlock DERELICT_TACHYLITE = make(() -> new ExperienceDroppingBlock(AbstractBlock.Settings.copy(TACHYLITE), UniformIntProvider.create(7, 14)), "tachylite/derelict", ItemGroups.NATURAL_BLOCKS);
+    public static final ExperienceDroppingBlock DERELICT_TACHYLITE = make(() -> new ExperienceDroppingBlock(UniformIntProvider.create(7, 14), AbstractBlock.Settings.copy(TACHYLITE)), "tachylite/derelict", ItemGroups.NATURAL_BLOCKS);
     public static final RunestoneBlock RUNIC_TACHYLITE_ATTRITION = makeRunic("attrition", 3);
     public static final RunestoneBlock RUNIC_TACHYLITE_EMANCIPATION = makeRunic("emancipation", 1);
     public static final RunestoneBlock RUNIC_TACHYLITE_PENANCE = makeRunic("penance", 3);
-    public static final ReclamationRunestoneBlock RUNIC_TACHYLITE_RECLAMATION = make(() -> new ReclamationRunestoneBlock(AbstractBlock.Settings.copy(TACHYLITE_RUNESTONE), () -> RequiemStatusEffects.RECLAMATION, 1), "tachylite/runic/reclamation", ItemGroups.FUNCTIONAL_BLOCKS);
+    public static final ReclamationRunestoneBlock RUNIC_TACHYLITE_RECLAMATION = make(() -> new ReclamationRunestoneBlock(
+        AbstractBlock.Settings.copy(TACHYLITE_RUNESTONE),
+        Suppliers.memoize(() -> Registries.STATUS_EFFECT.getHolder(Requiem.id("reclamation")).orElseThrow()),
+        1
+    ), "tachylite/runic/reclamation", ItemGroups.FUNCTIONAL_BLOCKS);
     public static final RiftRunestoneBlock RIFT_RUNE = make(() -> new RiftRunestoneBlock(AbstractBlock.Settings.copy(TACHYLITE_RUNESTONE)), "tachylite/runic/rift", ItemGroups.FUNCTIONAL_BLOCKS);
 
     private static Block makeVariant(Block base, String id) {
@@ -107,7 +110,7 @@ public final class RequiemBlocks {
     private static RunestoneBlock makeRunic(String effectName, int maxLevel) {
         return make(() -> new RunestoneBlock(
             AbstractBlock.Settings.copy(TACHYLITE),
-            Suppliers.memoize(() -> Registries.STATUS_EFFECT.getOrEmpty(Requiem.id(effectName)).orElseThrow()),
+            Suppliers.memoize(() -> Registries.STATUS_EFFECT.getHolder(Requiem.id(effectName)).orElseThrow()),
             maxLevel
         ), "tachylite/runic/" + effectName, ItemGroups.FUNCTIONAL_BLOCKS);
     }

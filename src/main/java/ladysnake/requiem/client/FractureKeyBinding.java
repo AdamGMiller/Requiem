@@ -46,9 +46,6 @@ import net.minecraft.client.option.KeyBind;
 import net.minecraft.entity.mob.MobEntity;
 import org.lwjgl.glfw.GLFW;
 
-import static ladysnake.requiem.common.network.RequiemNetworking.createEmptyBuffer;
-import static ladysnake.requiem.common.network.RequiemNetworking.sendToServer;
-
 public final class FractureKeyBinding {
 
     public static final String ETHEREAL_FRACTURE = "key.requiem.dissociation";
@@ -68,7 +65,7 @@ public final class FractureKeyBinding {
     public static void update(MinecraftClient client) {
         if (client.player != null) {
             if (etherealFractureKey.wasPressed() || pressesEmergencyFracture(client.player)) {
-                sendToServer(RequiemNetworking.ETHEREAL_FRACTURE, createEmptyBuffer());
+                RequiemNetworking.sendFractureMessage();
             }
         }
     }

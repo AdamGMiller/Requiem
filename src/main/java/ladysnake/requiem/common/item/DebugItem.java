@@ -36,6 +36,7 @@ package ladysnake.requiem.common.item;
 
 import ladysnake.requiem.api.v1.remnant.DeathSuspender;
 import ladysnake.requiem.common.network.RequiemNetworking;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -44,7 +45,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
-import org.ladysnake.blabber.impl.client.BlabberClient;
+import org.ladysnake.blabber.api.client.BlabberDialogueScreen;
 
 public class DebugItem extends Item {
     private int debugMode;
@@ -65,9 +66,11 @@ public class DebugItem extends Item {
                 case 0 -> {
                     if (world.isClient) {
                         if (DeathSuspender.get(player).isLifeTransient()) {
-                            BlabberClient.sendDialogueActionMessage(0);
-                            BlabberClient.sendDialogueActionMessage(1);
-                            BlabberClient.sendDialogueActionMessage(0);
+                            if (MinecraftClient.getInstance().currentScreen instanceof BlabberDialogueScreen<?> dialogueScreen) {
+                                dialogueScreen.makeChoice(0);
+                                dialogueScreen.makeChoice(1);
+                                dialogueScreen.makeChoice(0);
+                            }
                             DeathSuspender.get(player).setLifeTransient(false);
                         } else {
                             DeathSuspender.get(player).setLifeTransient(true);

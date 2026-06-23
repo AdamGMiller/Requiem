@@ -138,10 +138,10 @@ public final class WispTrailParticle extends SpriteBillboardParticle {
         float maxV = this.getMaxV();
         int l = 15728880;
 
-        vertexConsumer.vertex(Vec3fs[0].x(), Vec3fs[0].y(), Vec3fs[0].z()).uv(maxU, maxV).color(colorRed, colorGreen, colorBlue, colorAlpha).light(l).next();
-        vertexConsumer.vertex(Vec3fs[1].x(), Vec3fs[1].y(), Vec3fs[1].z()).uv(maxU, minV).color(colorRed, colorGreen, colorBlue, colorAlpha).light(l).next();
-        vertexConsumer.vertex(Vec3fs[2].x(), Vec3fs[2].y(), Vec3fs[2].z()).uv(minU, minV).color(colorRed, colorGreen, colorBlue, colorAlpha).light(l).next();
-        vertexConsumer.vertex(Vec3fs[3].x(), Vec3fs[3].y(), Vec3fs[3].z()).uv(minU, maxV).color(colorRed, colorGreen, colorBlue, colorAlpha).light(l).next();
+        vertexConsumer.xyz(Vec3fs[0].x(), Vec3fs[0].y(), Vec3fs[0].z()).uv0(maxU, maxV).color(colorRed, colorGreen, colorBlue, colorAlpha).uv2(l);
+        vertexConsumer.xyz(Vec3fs[1].x(), Vec3fs[1].y(), Vec3fs[1].z()).uv0(maxU, minV).color(colorRed, colorGreen, colorBlue, colorAlpha).uv2(l);
+        vertexConsumer.xyz(Vec3fs[2].x(), Vec3fs[2].y(), Vec3fs[2].z()).uv0(minU, minV).color(colorRed, colorGreen, colorBlue, colorAlpha).uv2(l);
+        vertexConsumer.xyz(Vec3fs[3].x(), Vec3fs[3].y(), Vec3fs[3].z()).uv0(minU, maxV).color(colorRed, colorGreen, colorBlue, colorAlpha).uv2(l);
     }
 
     public static class Factory implements ParticleFactory<WispTrailParticleEffect> {

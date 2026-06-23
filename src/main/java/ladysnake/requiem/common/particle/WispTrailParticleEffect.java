@@ -34,18 +34,18 @@
  */
 package ladysnake.requiem.common.particle;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
-import net.minecraft.registry.Registries;
 
 public record WispTrailParticleEffect(float red, float green, float blue, float redEvolution, float greenEvolution,
                                       float blueEvolution) implements ParticleEffect {
-    public static final Codec<WispTrailParticleEffect> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<WispTrailParticleEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.fieldOf("r").forGetter(WispTrailParticleEffect::red),
         Codec.FLOAT.fieldOf("g").forGetter(WispTrailParticleEffect::green),
         Codec.FLOAT.fieldOf("b").forGetter(WispTrailParticleEffect::blue),
@@ -53,44 +53,15 @@ public record WispTrailParticleEffect(float red, float green, float blue, float 
         Codec.FLOAT.fieldOf("ge").forGetter(WispTrailParticleEffect::greenEvolution),
         Codec.FLOAT.fieldOf("be").forGetter(WispTrailParticleEffect::blueEvolution)
     ).apply(instance, WispTrailParticleEffect::new));
-    public static final ParticleEffect.Factory<WispTrailParticleEffect> PARAMETERS_FACTORY = new ParticleEffect.Factory<>() {
-        @Override
-        public WispTrailParticleEffect read(ParticleType<WispTrailParticleEffect> particleType, StringReader stringReader) throws CommandSyntaxException {
-            stringReader.expect(' ');
-            float r = (float) stringReader.readDouble();
-            stringReader.expect(' ');
-            float g = (float) stringReader.readDouble();
-            stringReader.expect(' ');
-            float b = (float) stringReader.readDouble();
-            stringReader.expect(' ');
-            float re = (float) stringReader.readDouble();
-            stringReader.expect(' ');
-            float ge = (float) stringReader.readDouble();
-            stringReader.expect(' ');
-            float be = (float) stringReader.readDouble();
-            return new WispTrailParticleEffect(r, g, b, re, ge, be);
-        }
-
-        @Override
-        public WispTrailParticleEffect read(ParticleType<WispTrailParticleEffect> particleType, PacketByteBuf packetByteBuf) {
-            return new WispTrailParticleEffect(packetByteBuf.readFloat(), packetByteBuf.readFloat(), packetByteBuf.readFloat(), packetByteBuf.readFloat(), packetByteBuf.readFloat(), packetByteBuf.readFloat());
-        }
-    };
-
-    @Override
-    public void write(PacketByteBuf buf) {
-        buf.writeFloat(this.red);
-        buf.writeFloat(this.green);
-        buf.writeFloat(this.blue);
-        buf.writeFloat(this.redEvolution);
-        buf.writeFloat(this.greenEvolution);
-        buf.writeFloat(this.blueEvolution);
-    }
-
-    @Override
-    public String asString() {
-        return "%s %.2f %.2f %.2f %.2f %.2f %.2f".formatted(Registries.PARTICLE_TYPE.getId(this.getType()), this.red, this.green, this.blue, this.redEvolution, this.greenEvolution, this.blueEvolution);
-    }
+    public static final PacketCodec<RegistryByteBuf, WispTrailParticleEffect> PACKET_CODEC = PacketCodec.tuple(
+        PacketCodecs.FLOAT, WispTrailParticleEffect::red,
+        PacketCodecs.FLOAT, WispTrailParticleEffect::green,
+        PacketCodecs.FLOAT, WispTrailParticleEffect::blue,
+        PacketCodecs.FLOAT, WispTrailParticleEffect::redEvolution,
+        PacketCodecs.FLOAT, WispTrailParticleEffect::greenEvolution,
+        PacketCodecs.FLOAT, WispTrailParticleEffect::blueEvolution,
+        WispTrailParticleEffect::new
+    );
 
     @Override
     public ParticleType<WispTrailParticleEffect> getType() {

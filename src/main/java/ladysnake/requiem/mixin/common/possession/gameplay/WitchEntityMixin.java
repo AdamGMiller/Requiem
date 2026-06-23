@@ -67,7 +67,7 @@ public abstract class WitchEntityMixin extends HostileEntity {
     @ModifyVariable(method = "attack", at = @At(value = "LOAD"))
     private Potion makeWitchesThrowWeaknessAtUndead(Potion thrownPotion, LivingEntity target, float charge) {
         if (target.isUndead() && !target.hasStatusEffect(StatusEffects.WEAKNESS)) {
-            return Potions.WEAKNESS;
+            return Potions.WEAKNESS.value();
         }
         return thrownPotion;
     }

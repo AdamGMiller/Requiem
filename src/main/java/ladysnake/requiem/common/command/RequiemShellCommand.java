@@ -36,10 +36,12 @@ package ladysnake.requiem.common.command;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
 import ladysnake.requiem.common.entity.PlayerShellEntity;
 import ladysnake.requiem.common.remnant.PlayerSplitter;
-import net.minecraft.command.CommandException;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -56,6 +58,13 @@ import static net.minecraft.server.command.CommandManager.literal;
 
 public final class RequiemShellCommand {
     public static final String SHELL_SUBCOMMAND = "shell";
+    private static final SimpleCommandExceptionType NOT_SHELL_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("requiem:commands.shell.fail.not_shell"));
+    private static final DynamicCommandExceptionType SPLIT_MORTAL_EXCEPTION = new DynamicCommandExceptionType(
+        player -> Text.translatable("requiem:commands.shell.split.fail.mortal", player)
+    );
+    private static final DynamicCommandExceptionType SPLIT_VAGRANT_EXCEPTION = new DynamicCommandExceptionType(
+        player -> Text.translatable("requiem:commands.shell.split.fail.vagrant", player)
+    );
 
     public static LiteralArgumentBuilder<ServerCommandSource> shellSubcommand() {
         return literal(SHELL_SUBCOMMAND)
@@ -97,16 +106,16 @@ public final class RequiemShellCommand {
             );
     }
 
-    private static void merge(ServerPlayerEntity player, Entity entity) {
+    private static void merge(ServerPlayerEntity player, Entity entity) throws CommandSyntaxException {
         if (!(entity instanceof PlayerShellEntity shell)) {
-            throw new CommandException(Text.translatable("requiem:commands.shell.fail.not_shell"));
+            throw NOT_SHELL_EXCEPTION.create();
         }
         RemnantComponent.get(player).merge(shell);
     }
 
-    private static void setIdentity(Entity shell, GameProfile profile) {
+    private static void setIdentity(Entity shell, GameProfile profile) throws CommandSyntaxException {
         if (!(shell instanceof PlayerShellEntity)) {
-            throw new CommandException(Text.translatable("requiem:commands.shell.fail.not_shell"));
+            throw NOT_SHELL_EXCEPTION.create();
         }
         ((PlayerShellEntity) shell).setDisplayProfile(profile);
     }
@@ -117,13 +126,13 @@ public final class RequiemShellCommand {
         player.getWorld().spawnEntity(shell);
     }
 
-    private static void split(ServerPlayerEntity player) {
+    private static void split(ServerPlayerEntity player) throws CommandSyntaxException {
         RemnantComponent remnantComponent = RemnantComponent.get(player);
         if (!remnantComponent.getRemnantType().isDemon()) {
-            throw new CommandException(Text.translatable("requiem:commands.shell.split.fail.mortal", player.getDisplayName()));
+            throw SPLIT_MORTAL_EXCEPTION.create(player.getDisplayName());
         }
         if (remnantComponent.isVagrant()) {
-            throw new CommandException(Text.translatable("requiem:commands.shell.split.fail.vagrant", player.getDisplayName()));
+            throw SPLIT_VAGRANT_EXCEPTION.create(player.getDisplayName());
         }
         remnantComponent.splitPlayer(true);
     }

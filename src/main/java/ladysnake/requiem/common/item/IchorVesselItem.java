@@ -104,7 +104,7 @@ public class IchorVesselItem extends Item {
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getUseTicks(ItemStack stack, LivingEntity user) {
         return MAX_USE_TIME;
     }
 

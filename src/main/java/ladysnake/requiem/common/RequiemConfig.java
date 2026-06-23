@@ -34,20 +34,14 @@
  */
 package ladysnake.requiem.common;
 
-import blue.endless.jankson.Comment;
-import io.github.fablabsmc.fablabs.api.fiber.v1.annotation.AnnotatedSettings;
-import io.github.fablabsmc.fablabs.api.fiber.v1.annotation.SettingNamingConvention;
-import io.github.fablabsmc.fablabs.api.fiber.v1.exception.ValueDeserializationException;
-import io.github.fablabsmc.fablabs.api.fiber.v1.serialization.FiberSerialization;
-import io.github.fablabsmc.fablabs.api.fiber.v1.serialization.JanksonValueSerializer;
-import io.github.fablabsmc.fablabs.api.fiber.v1.tree.ConfigBranch;
-import io.github.fablabsmc.fablabs.api.fiber.v1.tree.ConfigTree;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import ladysnake.requiem.Requiem;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.Reader;
+import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -55,30 +49,24 @@ public final class RequiemConfig {
     public static final Graphics graphics = new Graphics();
 
     public static class Graphics {
-        @Comment("Toggles the fancy shader render for incorporeal players. May impact performance.")
         public boolean fancyDemonRender = true;
     }
 
-    private static final AnnotatedSettings settings = AnnotatedSettings.builder()
-        .useNamingConvention(SettingNamingConvention.SNAKE_CASE)
-        .build();
-    private static final ConfigBranch configTree = ConfigTree.builder()
-        .fork("graphics").applyFromPojo(graphics, settings).finishBranch()
-        .fork("more").withSeparateSerialization().finishBranch()
-        .build();
-
-    private static final Path configPath = FabricLoader.getInstance().getConfigDir().resolve("requiem.json5");
-    private static final JanksonValueSerializer serializer = new JanksonValueSerializer(false);
-
-    public static ConfigBranch configTree() {
-        return configTree;
+    private static class Root {
+        public Graphics graphics = RequiemConfig.graphics;
     }
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path configPath = FabricLoader.getInstance().getConfigDir().resolve("requiem.json");
 
     public static void load() {
         if (Files.exists(configPath)) {
-            try (InputStream in = Files.newInputStream(configPath)) {
-                FiberSerialization.deserialize(configTree, in, serializer);
-            } catch (IOException | ValueDeserializationException e) {
+            try (Reader in = Files.newBufferedReader(configPath)) {
+                Root root = GSON.fromJson(in, Root.class);
+                if (root != null && root.graphics != null) {
+                    graphics.fancyDemonRender = root.graphics.fancyDemonRender;
+                }
+            } catch (IOException | RuntimeException e) {
                 Requiem.LOGGER.error("[Requiem] Failed to load config", e);
             }
         }
@@ -86,8 +74,10 @@ public final class RequiemConfig {
     }
 
     public static void save() {
-        try (OutputStream out = Files.newOutputStream(configPath)) {
-            FiberSerialization.serialize(configTree, out, serializer);
+        Root root = new Root();
+        root.graphics = graphics;
+        try (Writer out = Files.newBufferedWriter(configPath)) {
+            GSON.toJson(root, out);
         } catch (IOException e) {
             Requiem.LOGGER.error("[Requiem] Failed to save config", e);
         }

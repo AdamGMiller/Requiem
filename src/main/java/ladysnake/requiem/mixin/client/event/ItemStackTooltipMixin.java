@@ -35,15 +35,15 @@
 package ladysnake.requiem.mixin.client.event;
 
 import ladysnake.requiem.api.v1.event.minecraft.ItemTooltipCallback;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.client.item.TooltipConfig;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import java.util.List;
 
@@ -51,10 +51,9 @@ import java.util.List;
 public abstract class ItemStackTooltipMixin {
     @Inject(
             method = "getTooltip",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;hasNbt()Z", ordinal = 0),
-            locals = LocalCapture.CAPTURE_FAILSOFT
+            at = @At("RETURN")
     )
-    private void fireTooltipEvent(PlayerEntity player, TooltipContext context, CallbackInfoReturnable<List<Text>> cir, List<Text> lines) {
-        ItemTooltipCallback.EVENT.invoker().onTooltipBuilt((ItemStack)(Object)this, player, context, lines);
+    private void fireTooltipEvent(Item.TooltipContext context, PlayerEntity player, TooltipConfig config, CallbackInfoReturnable<List<Text>> cir) {
+        ItemTooltipCallback.EVENT.invoker().onTooltipBuilt((ItemStack)(Object)this, player, config, cir.getReturnValue());
     }
 }

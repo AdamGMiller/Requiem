@@ -90,9 +90,9 @@ public class RemnantArgumentType implements ArgumentType<RemnantType> {
 
         try {
             if (string.contains(":")) {
-                return Identifier.of(string);
+                return Identifier.parse(string);
             } else {
-                return Identifier.of(Requiem.MOD_ID + ":" + string);
+                return Identifier.of(Requiem.MOD_ID, string);
             }
         } catch (InvalidIdentifierException var4) {
             reader.setCursor(i);

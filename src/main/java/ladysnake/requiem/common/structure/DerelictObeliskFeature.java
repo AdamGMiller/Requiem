@@ -35,7 +35,7 @@
 package ladysnake.requiem.common.structure;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.BlockState;
 import net.minecraft.registry.Holder;
@@ -57,6 +57,7 @@ import net.minecraft.util.random.RandomGenerator;
 import net.minecraft.world.HeightLimitView;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.ChunkRandom;
+import net.minecraft.world.gen.feature.LiquidSettings;
 import net.minecraft.world.gen.RandomState;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.VerticalBlockSample;
@@ -67,7 +68,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 public class DerelictObeliskFeature extends StructureFeature {
-    public static final Codec<DerelictObeliskFeature> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+    public static final MapCodec<DerelictObeliskFeature> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         settingsCodec(instance),
         StructurePool.REGISTRY_CODEC.fieldOf("start_pool").forGetter(structure -> structure.startPool)
     ).apply(instance, DerelictObeliskFeature::new));
@@ -102,7 +103,8 @@ public class DerelictObeliskFeature extends StructureFeature {
                     startPos,
                     spawnedStructure.getGroundLevelDelta(),
                     rotation,
-                    spawnedStructure.getBoundingBox(structureManager, startPos, rotation)
+                    spawnedStructure.getBoundingBox(structureManager, startPos, rotation),
+                    LiquidSettings.APPLY_WATERLOGGING
                 );
                 BlockBox boundingBox = piece.getBoundingBox();
                 OptionalInt floorY = getFloorHeight(context.random(), context.randomState(), context.chunkGenerator(), boundingBox, context.world());

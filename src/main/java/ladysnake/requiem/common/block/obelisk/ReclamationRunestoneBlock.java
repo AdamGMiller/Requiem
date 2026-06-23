@@ -34,15 +34,22 @@
  */
 package ladysnake.requiem.common.block.obelisk;
 
+import com.mojang.serialization.MapCodec;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.registry.Holder;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 import java.util.function.Supplier;
 
 public class ReclamationRunestoneBlock extends RunestoneBlock {
-    public ReclamationRunestoneBlock(Settings settings, Supplier<StatusEffect> effect, int maxLevel) {
+    public ReclamationRunestoneBlock(Settings settings, Supplier<Holder<StatusEffect>> effect, int maxLevel) {
         super(settings, effect, maxLevel);
+    }
+
+    @Override
+    protected MapCodec<? extends ReclamationRunestoneBlock> getCodec() {
+        return createCodec(settings -> new ReclamationRunestoneBlock(settings, this::getEffect, this.getMaxLevel()));
     }
 
     @Override

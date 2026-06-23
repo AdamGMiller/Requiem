@@ -48,7 +48,8 @@ import ladysnake.requiem.common.network.RequiemNetworking;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.math.MathHelper;
 import org.jetbrains.annotations.Nullable;
@@ -159,31 +160,31 @@ public final class PenanceComponent implements ServerTickingComponent, ClientTic
     }
 
     @Override
-    public void writeSyncPacket(PacketByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
         buf.writeByte(DATA_SYNC);
         buf.writeVarInt(this.timeWithPenance);
     }
 
-    private void writeFxPacket(PacketByteBuf buf, ServerPlayerEntity player) {
+    private void writeFxPacket(RegistryByteBuf buf, ServerPlayerEntity player) {
         buf.writeByte(FX_SYNC);
     }
 
     @Override
-    public void applySyncPacket(PacketByteBuf buf) {
+    public void applySyncPacket(RegistryByteBuf buf) {
         byte op = buf.readByte();
         switch (op) {
             case DATA_SYNC -> this.timeWithPenance = buf.readVarInt();
-            case FX_SYNC -> RequiemClient.instance().fxRenderer().playEtherealPulseAnimation(PENANCE_FLASH_INTENSITY, RequiemStatusEffects.PENANCE.getColor());
+            case FX_SYNC -> RequiemClient.instance().fxRenderer().playEtherealPulseAnimation(PENANCE_FLASH_INTENSITY, RequiemStatusEffects.PENANCE.value().getColor());
         }
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         this.timeWithPenance = tag.getInt("countdown");
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         tag.putInt("countdown", this.timeWithPenance);
     }
 }

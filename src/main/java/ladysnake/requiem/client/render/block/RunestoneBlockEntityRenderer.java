@@ -39,8 +39,8 @@ import ladysnake.requiem.Requiem;
 import ladysnake.requiem.common.block.RequiemBlocks;
 import ladysnake.requiem.common.block.obelisk.InertRunestoneBlock;
 import ladysnake.requiem.common.block.obelisk.RunestoneBlockEntity;
-import ladysnake.satin.api.managed.ManagedCoreShader;
-import ladysnake.satin.api.managed.ShaderEffectManager;
+import org.ladysnake.satin.api.managed.ManagedCoreShader;
+import org.ladysnake.satin.api.managed.ShaderEffectManager;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.OverlayTexture;
@@ -49,6 +49,7 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactory;
+import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
@@ -63,11 +64,11 @@ public class RunestoneBlockEntityRenderer implements BlockEntityRenderer<Runesto
     private static final ManagedCoreShader SHADER = ShaderEffectManager.getInstance().manageCoreShader(Requiem.id("rendertype_obelisk_rune"), VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL);
 
     private final BlockRenderManager blockRenderManager;
-    private final Map<Block, Identifier> runeModelIds;
+    private final Map<Block, ModelIdentifier> runeModelIds;
 
     public RunestoneBlockEntityRenderer(BlockEntityRendererFactory.Context context) {
         this.blockRenderManager = context.getRenderManager();
-        this.runeModelIds = RequiemBlocks.streamRunestones().map(e -> Map.entry(e.getKey(), createRuneIdentifier(e.getValue()))).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (i1, i2) -> {
+        this.runeModelIds = RequiemBlocks.streamRunestones().map(e -> Map.entry(e.getKey(), ModelIdentifier.inventory(createRuneIdentifier(e.getValue())))).collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (i1, i2) -> {
             throw new IllegalStateException();
         }, IdentityHashMap::new));
     }

@@ -42,7 +42,7 @@ import ladysnake.requiem.api.v1.remnant.RemnantComponent;
 import ladysnake.requiem.api.v1.remnant.RemnantType;
 import ladysnake.requiem.common.gamerule.RequiemGamerules;
 import ladysnake.requiem.common.remnant.RemnantTypes;
-import net.minecraft.advancement.Advancement;
+import net.minecraft.advancement.AdvancementHolder;
 import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlayerAdvancementTracker;
 import net.minecraft.entity.damage.DamageSource;
@@ -80,11 +80,13 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity implements Re
     @Inject(method = "onDeath", at = @At("HEAD"), cancellable = true)
     private void suspendDeath(DamageSource killingBlow, CallbackInfo ci) {
         Identifier advancementId = Requiem.id("adventure/the_choice");
-        Advancement theChoice = this.getServerWorld().getServer().getAdvancementLoader().get(advancementId);
-        AdvancementProgress progress = this.getAdvancementTracker().getProgress(theChoice);
-        if (progress == null) {
+        AdvancementHolder theChoice = this.getServerWorld().getServer().getAdvancementLoader().getHolder(advancementId);
+        if (theChoice == null) {
             Requiem.LOGGER.error("Advancement '{}' is missing", advancementId);
-        } else if (!progress.isDone() && !getWorld().getProperties().isHardcore()) {
+            return;
+        }
+        AdvancementProgress progress = this.getAdvancementTracker().getProgress(theChoice);
+        if (!progress.isComplete() && !this.getServerWorld().getServer().isHardcore()) {
             RemnantType startingRemnantType = getWorld().getGameRules().get(RequiemGamerules.STARTING_SOUL_MODE).get().getRemnantType();
             if (startingRemnantType == null) {
                 DeathSuspender.get(this).suspendDeath(killingBlow);
@@ -100,7 +102,7 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity implements Re
      */
     @Inject(method = "onDeath", at = @At(value = "FIELD", target = "Lnet/minecraft/world/GameRules;SHOW_DEATH_MESSAGES:Lnet/minecraft/world/GameRules$Key;"))
     private void revokeLifeRights(DamageSource source, CallbackInfo ci) {
-        if (getWorld().getProperties().isHardcore()) {
+        if (this.getServerWorld().getServer().isHardcore()) {
             RemnantComponent.get(this).become(RemnantTypes.MORTAL);
         }
     }

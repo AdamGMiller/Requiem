@@ -40,8 +40,9 @@ import ladysnake.requiem.common.tag.RequiemEntityTypeTags;
 import net.minecraft.client.gui.screen.ingame.CraftingScreen;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TexturedButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidgetStateTextures;
+import net.minecraft.client.gui.widget.button.ButtonWidget;
+import net.minecraft.client.gui.widget.button.TexturedButtonWidget;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.screen.CraftingScreenHandler;
@@ -66,15 +67,12 @@ public abstract class CraftingScreenMixin extends HandledScreen<CraftingScreenHa
     private void addSupercrafterButton(CallbackInfo ci) {
         MobEntity possessedEntity = PossessionComponent.get(this.client.player).getHost();
         if (possessedEntity != null && possessedEntity.getType().isIn(RequiemEntityTypeTags.SUPERCRAFTERS)) {
-            this.supercrafterButton = this.addDrawableChild(new TexturedButtonWidget(
+            this.supercrafterButton = this.addDrawableSelectableElement(new TexturedButtonWidget(
                 this.x + 5,
                 this.height / 2 - 30,
                 20,
                 18,
-                0,
-                0,
-                19,
-                RequiemClient.CRAFTING_BUTTON_TEXTURE,
+                new ClickableWidgetStateTextures(RequiemClient.CRAFTING_BUTTON_TEXTURE, RequiemClient.CRAFTING_BUTTON_TEXTURE),
                 (buttonWidget) -> {
                     assert this.client != null;
                     this.closeScreen();

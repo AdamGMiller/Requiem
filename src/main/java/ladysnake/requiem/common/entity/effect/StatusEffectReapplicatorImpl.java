@@ -40,6 +40,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -55,7 +56,10 @@ public class StatusEffectReapplicatorImpl implements StatusEffectReapplicator {
 
     @Override
     public void onStatusEffectRemoved(StatusEffectInstance effect) {
-        if (!this.holder.getWorld().isClient && StickyStatusEffect.shouldStick(effect, this.holder)) {
+        if (!this.holder.getWorld().isClient
+            && effect.getEffectType().value() instanceof StickyStatusEffect sticky
+            && sticky.shouldStick(this.holder)
+            && (effect.getDuration() > 0 || sticky.shouldFreezeDuration(this.holder))) {
             reappliedEffects.add(new StatusEffectInstance(effect));
         }
     }
@@ -67,7 +71,7 @@ public class StatusEffectReapplicatorImpl implements StatusEffectReapplicator {
 
     @Override
     public void definitivelyClear(StatusEffect effect) {
-        this.reappliedEffects.removeIf(e -> e.getEffectType() == effect);
+        this.reappliedEffects.removeIf(e -> e.getEffectType().value() == effect);
     }
 
     @Override
@@ -79,12 +83,12 @@ public class StatusEffectReapplicatorImpl implements StatusEffectReapplicator {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         // Nothing to deserialize for now - data should not last longer than a tick
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         // Nothing to serialize for now - data should not last longer than a tick
     }
 }

@@ -47,9 +47,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractHorseEntity.class)
-public abstract class AbstractHorseEntityMixin extends MobEntity {
+public abstract class HorseBaseEntityMixin extends MobEntity {
 
-    protected AbstractHorseEntityMixin(EntityType<? extends MobEntity> type, World world) {
+    protected HorseBaseEntityMixin(EntityType<? extends MobEntity> type, World world) {
         super(type, world);
     }
 

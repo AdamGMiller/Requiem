@@ -72,7 +72,7 @@ public final class RequiemTargetHandler implements UpdateTargetedEntityCallback,
         double maxRange = abilityController.getRange(abilityTypes[abilityTypes.length - 1]);
 
         HitResult blockResult = entity.raycast(maxRange, tickDelta, false);
-        Vec3d startPoint = entity.getCameraPosVec(tickDelta);
+        Vec3d startPoint = entity.getEyePos();
         double distanceToBlockSq = blockResult != null ? blockResult.getPos().squaredDistanceTo(startPoint) : Double.POSITIVE_INFINITY;
         Vec3d rotationVec = entity.getRotationVec(1.0F);
 
@@ -85,7 +85,7 @@ public final class RequiemTargetHandler implements UpdateTargetedEntityCallback,
             double effectiveRangeSq = Math.min(range * range, distanceToBlockSq);
 
             Vec3d endPoint = startPoint.add(rotationVec.x * range, rotationVec.y * range, rotationVec.z * range);
-            Box box = entity.getBoundingBox().stretch(rotationVec.multiply(range)).expand(1.0D, 1.0D, 1.0D);
+            Box box = entity.getBounds().stretch(rotationVec.multiply(range)).expand(1.0D, 1.0D, 1.0D);
             EntityHitResult entityHitResult = ProjectileUtil.raycast(
                 entity,
                 startPoint,

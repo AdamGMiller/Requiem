@@ -47,7 +47,9 @@ import ladysnake.requiem.common.particle.RequiemParticleTypes;
 import ladysnake.requiem.common.remnant.RemnantTypes;
 import ladysnake.requiem.common.sound.RequiemSoundEvents;
 import ladysnake.requiem.core.RequiemCoreNetworking;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
+import io.netty.buffer.Unpooled;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -61,7 +63,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.thread.ThreadExecutor;
 import net.minecraft.world.World;
-import org.quiltmc.qsl.networking.api.client.ClientPlayNetworking;
 
 import java.util.Map;
 import java.util.Objects;
@@ -79,16 +80,16 @@ public class ClientMessageHandler {
     }
 
     public void init() {
-        ClientPlayNetworking.registerGlobalReceiver(ANCHOR_DAMAGE, (client, handler, buf, responseSender) -> {
-            boolean dead = buf.readBoolean();
-            client.execute(() -> RequiemClient.instance().fxRenderer().playEtherealPulseAnimation(
+        ClientPlayNetworking.registerGlobalReceiver(AnchorDamagePayload.ID, (payload, context) -> {
+            boolean dead = payload.dead();
+            context.client().execute(() -> RequiemClient.instance().fxRenderer().playEtherealPulseAnimation(
                 dead ? 4 : 1, RequiemFx.ETHEREAL_DAMAGE_COLOR[0], RequiemFx.ETHEREAL_DAMAGE_COLOR[1], RequiemFx.ETHEREAL_DAMAGE_COLOR[2]
             ));
         });
-        ClientPlayNetworking.registerGlobalReceiver(BODY_CURE, (client, handler, buf, responseSender) -> {
-            int entityId = buf.readVarInt();
-            client.execute(() -> {
-                Entity entity = handler.getWorld().getEntityById(entityId);
+        ClientPlayNetworking.registerGlobalReceiver(BodyCurePayload.ID, (payload, context) -> {
+            int entityId = payload.entityId();
+            context.client().execute(() -> {
+                Entity entity = context.player().getWorld().getEntityById(entityId);
                 if (entity != null) {
                     for(int i = 0; i < 40; ++i) {
                         double vx = entity.getWorld().random.nextGaussian() * 0.05D;
@@ -99,11 +100,11 @@ public class ClientMessageHandler {
                 }
             });
         });
-        ClientPlayNetworking.registerGlobalReceiver(RequiemCoreNetworking.CONSUME_RESURRECTION_ITEM, (client, handler, buf, responseSender) -> {
-            int entityId = buf.readVarInt();
-            ItemStack stack = buf.readItemStack();
-            client.execute(() -> {
-                World world = handler.getWorld();
+        ClientPlayNetworking.registerGlobalReceiver(RequiemCoreNetworking.ConsumeResurrectionItemPayload.ID, (payload, context) -> {
+            int entityId = payload.userId();
+            ItemStack stack = payload.stack();
+            context.client().execute(() -> {
+                World world = context.player().getWorld();
                 Entity entity = world.getEntityById(entityId);
                 if (entity != null) {
                     world.playSound(entity.getX(), entity.getY(), entity.getZ(), SoundEvents.ITEM_TOTEM_USE, entity.getSoundCategory(), 1.0F, 1.0F, false);
@@ -113,32 +114,33 @@ public class ClientMessageHandler {
                 }
             });
         });
-        ClientPlayNetworking.registerGlobalReceiver(DATA_SYNC, (client, handler, buf, responseSender) -> {
+        ClientPlayNetworking.registerGlobalReceiver(DataSyncPayload.ID, (payload, context) -> {
             // We intentionally do not use the context's task queue directly
             // First, we make each sub data manager process its data, then we apply it synchronously with the task queue
+            PacketByteBuf buf = new PacketByteBuf(Unpooled.wrappedBuffer(payload.data()));
             Map<Identifier, SubDataManager<?>> map = SubDataManagerHelper.getClientHelper().streamDataManagers().collect(Collectors.toMap(IdentifiableResourceReloadListener::getFabricId, Function.identity()));
             int nbManagers = buf.readVarInt();
             for (int i = 0; i < nbManagers; i++) {
                 Identifier id = buf.readIdentifier();
                 SubDataManager<?> manager = Objects.requireNonNull(map.get(id), "Unknown sub data manager " + id);
                 Requiem.LOGGER.info("[Requiem] Received data for {}", manager.getFabricId());
-                syncSubDataManager(buf, manager, client);
+                syncSubDataManager(buf, manager, context.client());
             }
         });
-        ClientPlayNetworking.registerGlobalReceiver(ETHEREAL_ANIMATION, (client, handler, buf, responseSender) -> client.execute(() -> {
+        ClientPlayNetworking.registerGlobalReceiver(EtherealAnimationPayload.ID, (payload, context) -> context.client().execute(() -> {
             MinecraftClient mc = this.mc;
             assert mc.player != null;
             mc.player.getWorld().playSound(mc.player, mc.player.getX(), mc.player.getY(), mc.player.getZ(), RequiemSoundEvents.EFFECT_DISSOCIATE, SoundCategory.PLAYERS, 2, 0.6f);
             this.rc.fxRenderer().beginEtherealAnimation();
         }));
-        ClientPlayNetworking.registerGlobalReceiver(OPUS_USE, (client, handler, buf, responseSender) -> {
-            int remnantId = buf.readVarInt();
-            boolean showBook = buf.readBoolean();
+        ClientPlayNetworking.registerGlobalReceiver(OpusUsePayload.ID, (payload, context) -> {
+            int remnantId = payload.remnantRawId();
+            boolean showBook = payload.showBook();
             RemnantType remnantType = RemnantTypes.get(remnantId);
             boolean cure = !remnantType.isDemon();
 
-            client.execute(() -> {
-                PlayerEntity player = Objects.requireNonNull(client.player);
+            context.client().execute(() -> {
+                PlayerEntity player = Objects.requireNonNull(context.client().player);
                 if (showBook) {
                     mc.particleManager.addEmitter(player, ParticleTypes.PORTAL, 120);
                     mc.gameRenderer.showFloatingItem(remnantType.getConversionBook(player));
@@ -150,18 +152,18 @@ public class ClientMessageHandler {
                 }
             });
         });
-        ClientPlayNetworking.registerGlobalReceiver(OBELISK_POWER_UPDATE, (client, handler, buf, responseSender) -> {
-            BlockPos controllerPos = buf.readBlockPos();
-            int coreWidth = buf.readVarInt();
-            int coreHeight = buf.readVarInt();
-            float powerRate = buf.readFloat();
+        ClientPlayNetworking.registerGlobalReceiver(ObeliskPowerUpdatePayload.ID, (payload, context) -> {
+            BlockPos controllerPos = payload.pos();
+            int coreWidth = payload.coreWidth();
+            int coreHeight = payload.coreHeight();
+            float powerRate = payload.powerRate();
 
-            client.execute(() -> RunestoneBlockEntity.updateObeliskPower(client.world, controllerPos, coreWidth, coreHeight, powerRate));
+            context.client().execute(() -> RunestoneBlockEntity.updateObeliskPower(context.client().world, controllerPos, coreWidth, coreHeight, powerRate));
         });
-        ClientPlayNetworking.registerGlobalReceiver(RIFT_WITNESSED, (client, handler, buf, responseSender) -> {
-            Text riftName = buf.readText();
+        ClientPlayNetworking.registerGlobalReceiver(RiftWitnessedPayload.ID, (payload, context) -> {
+            Text riftName = payload.name();
 
-            client.execute(() -> client.getToastManager().add(new RiftWitnessedToast(riftName)));
+            context.client().execute(() -> context.client().getToastManager().add(new RiftWitnessedToast(riftName)));
         });
     }
 

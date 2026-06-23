@@ -32,34 +32,3 @@
  * The GNU General Public License gives permission to release a modified version without this exception;
  * this exception also makes it possible to release a modified version which carries forward this exception.
  */
-package ladysnake.requiem.compat.mixin.additionalentityattributes;
-
-import de.dafuqs.additionalentityattributes.AdditionalEntityAttributes;
-import ladysnake.requiem.api.v1.possession.PossessionComponent;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.world.World;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArg;
-
-import java.util.Objects;
-
-@Mixin(value = LivingEntity.class, priority = 999)  // apply before AEA's mixin
-public abstract class LivingEntityMixin extends Entity {
-    public LivingEntityMixin(EntityType<?> entityType, World world) {
-        super(entityType, world);
-    }
-
-    @ModifyArg(method = "travel(Lnet/minecraft/util/math/Vec3d;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;updateVelocity(FLnet/minecraft/util/math/Vec3d;)V", ordinal = 0))
-    public float waterSpeed(float original) {
-        MobEntity host = PossessionComponent.getHost(this);
-        if (host != null) {
-            // Fixes the attribute being way higher than it should be for the possessing player
-            Objects.requireNonNull(host.getAttributeInstance(AdditionalEntityAttributes.WATER_SPEED)).setBaseValue(original);
-        }
-        return original;
-    }
-}

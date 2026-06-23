@@ -34,57 +34,38 @@
  */
 package ladysnake.requiem.common.particle;
 
-import com.mojang.brigadier.StringReader;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleType;
-import net.minecraft.registry.Registries;
 
 public class RequiemEntityParticleEffect implements ParticleEffect {
-    public static final Factory<RequiemEntityParticleEffect> PARAMETERS_FACTORY = new Factory<>() {
-        @Override
-        public RequiemEntityParticleEffect read(ParticleType<RequiemEntityParticleEffect> particleType, StringReader stringReader) throws CommandSyntaxException {
-            stringReader.expect(' ');
-            int sourceEntityId = stringReader.readInt();
-            stringReader.expect(' ');
-            int targetEntityId = stringReader.readInt();
-            return new RequiemEntityParticleEffect(particleType, sourceEntityId, targetEntityId);
-        }
+    public static final MapCodec<RequiemEntityParticleEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+        Codec.INT.fieldOf("srcId").forGetter(RequiemEntityParticleEffect::getSourceEntityId),
+        Codec.INT.fieldOf("destId").forGetter(RequiemEntityParticleEffect::getTargetEntityId)
+    ).apply(instance, RequiemEntityParticleEffect::new));
+    public static final PacketCodec<RegistryByteBuf, RequiemEntityParticleEffect> PACKET_CODEC = PacketCodec.tuple(
+        PacketCodecs.VAR_INT, RequiemEntityParticleEffect::getSourceEntityId,
+        PacketCodecs.VAR_INT, RequiemEntityParticleEffect::getTargetEntityId,
+        RequiemEntityParticleEffect::new
+    );
 
-        @Override
-        public RequiemEntityParticleEffect read(ParticleType<RequiemEntityParticleEffect> particleType, PacketByteBuf buf) {
-            return new RequiemEntityParticleEffect(particleType, buf.readVarInt(), buf.readVarInt());
-        }
-    };
     private final ParticleType<RequiemEntityParticleEffect> type;
     private final int targetEntityId;
     private final int sourceEntityId;
 
-    public static Codec<RequiemEntityParticleEffect> codec(ParticleType<RequiemEntityParticleEffect> particleType) {
-        return RecordCodecBuilder.create(instance -> instance.group(
-            Codec.INT.fieldOf("srcId").forGetter(RequiemEntityParticleEffect::getSourceEntityId),
-            Codec.INT.fieldOf("destId").forGetter(RequiemEntityParticleEffect::getTargetEntityId)
-        ).apply(instance, (sourceEntityId, id) -> new RequiemEntityParticleEffect(particleType, sourceEntityId, id)));
+    public RequiemEntityParticleEffect(int sourceEntityId, int targetEntityId) {
+        this(RequiemParticleTypes.ENTITY_DUST, sourceEntityId, targetEntityId);
     }
 
     public RequiemEntityParticleEffect(ParticleType<RequiemEntityParticleEffect> type, int sourceEntityId, int targetEntityId) {
         this.type = type;
         this.sourceEntityId = sourceEntityId;
         this.targetEntityId = targetEntityId;
-    }
-
-    @Override
-    public void write(PacketByteBuf buf) {
-        buf.writeVarInt(sourceEntityId);
-        buf.writeVarInt(targetEntityId);
-    }
-
-    @Override
-    public String asString() {
-        return "%s %d %d".formatted(Registries.PARTICLE_TYPE.getId(this.getType()), this.sourceEntityId, this.targetEntityId);
     }
 
     @Override

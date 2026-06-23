@@ -47,6 +47,7 @@ import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.SpawnEggItem;
+import net.minecraft.registry.Holder;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -69,7 +70,7 @@ public final class RequiemItems {
     public static final DemonSoulVesselItem SEALED_REMNANT_VESSEL = new DemonSoulVesselItem(RemnantTypes.REMNANT, Formatting.RED, new Item.Settings().maxCount(1), "requiem:remnant_vessel.curse");
     public static final Item MORTICIAN_SPAWN_EGG = new SpawnEggItem(RequiemEntities.MORTICIAN, 0x592a10, 0x494949, new Item.Settings());
 
-    public static final Map<StatusEffect, IchorVesselItem> vesselsByEffect = new LinkedHashMap<>();
+    public static final Map<Holder<StatusEffect>, IchorVesselItem> vesselsByEffect = new LinkedHashMap<>();
     public static final IchorVesselItem ICHOR_VESSEL_ATTRITION = makeIchorVessel(RequiemStatusEffects.ATTRITION);
     public static final IchorVesselItem ICHOR_VESSEL_EMANCIPATION = makeIchorVessel(RequiemStatusEffects.EMANCIPATION);
     public static final IchorVesselItem ICHOR_VESSEL_PENANCE = makeIchorVessel(RequiemStatusEffects.PENANCE);
@@ -78,7 +79,7 @@ public final class RequiemItems {
 
     private static final Map<RegistryKey<ItemGroup>, List<ItemConvertible>> itemsByGroup = new LinkedHashMap<>();
 
-    private static IchorVesselItem makeIchorVessel(StatusEffect statusEffect) {
+    private static IchorVesselItem makeIchorVessel(Holder<StatusEffect> statusEffect) {
         IchorVesselItem item = new IchorVesselItem(new Item.Settings().maxCount(1), new StatusEffectInstance(statusEffect, ICHOR_DEFAULT_DURATION, 0, false, false, true));
         vesselsByEffect.put(statusEffect, item);
         return item;

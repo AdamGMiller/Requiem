@@ -45,8 +45,9 @@ import ladysnake.requiem.core.inventory.PossessionInventoryScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screen.ingame.AbstractInventoryScreen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TexturedButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidgetStateTextures;
+import net.minecraft.client.gui.widget.button.ButtonWidget;
+import net.minecraft.client.gui.widget.button.TexturedButtonWidget;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -88,15 +89,12 @@ public abstract class InventoryScreenMixin extends AbstractInventoryScreen<Playe
     private void addSupercrafterButton(CallbackInfo ci) {
         MobEntity possessedEntity = PossessionComponent.getHost(this.requiem$player);
         if (possessedEntity != null && possessedEntity.getType().isIn(RequiemEntityTypeTags.SUPERCRAFTERS)) {
-            this.supercrafterButton = this.addDrawableChild(new TexturedButtonWidget(
+            this.supercrafterButton = this.addDrawableSelectableElement(new TexturedButtonWidget(
                 this.x + 131,
                 this.height / 2 - 22,
                 20,
                 18,
-                0,
-                0,
-                19,
-                RequiemClient.CRAFTING_BUTTON_TEXTURE,
+                new ClickableWidgetStateTextures(RequiemClient.CRAFTING_BUTTON_TEXTURE, RequiemClient.CRAFTING_BUTTON_TEXTURE),
                 (buttonWidget) -> RequiemNetworking.sendSupercrafterMessage())
             );
         }

@@ -34,6 +34,7 @@
  */
 package ladysnake.requiem.common.block.obelisk;
 
+import com.mojang.serialization.MapCodec;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.block.ObeliskDescriptor;
 import ladysnake.requiem.api.v1.block.ObeliskRune;
@@ -47,6 +48,7 @@ import ladysnake.requiem.common.screen.RiftScreenHandlerFactory;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.RespawnAnchorBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -55,7 +57,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -66,10 +67,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public class RiftRunestoneBlock extends InertRunestoneBlock implements ObeliskRune, VagrantTargetableBlock {
+    public static final MapCodec<RiftRunestoneBlock> CODEC = createCodec(RiftRunestoneBlock::new);
     public static final Identifier RIFT_ICON_ID = Requiem.id("textures/gui/rift_icon.png");
 
     public RiftRunestoneBlock(Settings settings) {
         super(settings);
+    }
+
+    @Override
+    protected MapCodec<? extends RiftRunestoneBlock> getCodec() {
+        return CODEC;
     }
 
     public static Optional<Vec3d> findRespawnPosition(EntityType<?> type, World world, BlockPos targetObelisk) {
@@ -77,7 +84,7 @@ public class RiftRunestoneBlock extends InertRunestoneBlock implements ObeliskRu
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!state.get(ACTIVATED) || !RemnantComponent.get(player).getRemnantType().isDemon()) {
             return ActionResult.PASS;
         }
@@ -140,7 +147,7 @@ public class RiftRunestoneBlock extends InertRunestoneBlock implements ObeliskRu
 
     @Override
     public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
-        if (itemStack.hasCustomName()) {
+        if (itemStack.contains(DataComponentTypes.CUSTOM_NAME)) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity instanceof RunestoneBlockEntity runestone) {
                 runestone.setCustomName(itemStack.getName());

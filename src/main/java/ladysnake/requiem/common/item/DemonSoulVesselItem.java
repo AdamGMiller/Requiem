@@ -46,7 +46,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LecternBlock;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.client.item.TooltipConfig;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -151,7 +151,7 @@ public class DemonSoulVesselItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> lines, TooltipContext ctx) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext ctx, List<Text> lines, TooltipConfig config) {
         lines.add(Text.translatable(tooltip).formatted(this.getTooltipColor()));
     }
 

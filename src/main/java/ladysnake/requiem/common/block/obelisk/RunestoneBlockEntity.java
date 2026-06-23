@@ -52,6 +52,7 @@ import ladysnake.requiem.common.sound.RequiemSoundEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -135,7 +136,7 @@ public class RunestoneBlockEntity extends BaseRunestoneBlockEntity {
         Preconditions.checkState(this.obeliskCoreHeight > 0);
 
         double range = this.obeliskCoreWidth * 10 + 10;
-        Box box = (new Box(pos, pos.add(this.obeliskCoreWidth - 1, obeliskCoreHeight - 1, this.obeliskCoreWidth - 1))).expand(range);
+        Box box = (new Box(Vec3d.of(pos), Vec3d.of(pos.add(this.obeliskCoreWidth - 1, obeliskCoreHeight - 1, this.obeliskCoreWidth - 1)))).expand(range);
 
         List<PlayerEntity> players = world.getNonSpectatingEntities(PlayerEntity.class, box);
 
@@ -263,8 +264,8 @@ public class RunestoneBlockEntity extends BaseRunestoneBlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    protected void readNbtImpl(NbtCompound nbt, HolderLookup.Provider holderLookupProvider) {
+        super.readNbtImpl(nbt, holderLookupProvider);
 
         if (nbt.containsUuid("linked_record")) {
             this.recordUuid = nbt.getUuid("linked_record");
@@ -272,8 +273,8 @@ public class RunestoneBlockEntity extends BaseRunestoneBlockEntity {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    protected void writeNbt(NbtCompound nbt, HolderLookup.Provider holderLookupProvider) {
+        super.writeNbt(nbt, holderLookupProvider);
 
         if (this.recordUuid != null) {
             nbt.putUuid("linked_record", this.recordUuid);

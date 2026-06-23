@@ -36,8 +36,8 @@ package ladysnake.requiem.common;
 
 import baritone.api.fakeplayer.AutomatoneFakePlayer;
 import com.mojang.authlib.GameProfile;
-import io.github.ladysnake.impersonate.Impersonate;
-import io.github.ladysnake.impersonate.Impersonator;
+import org.ladysnake.impersonate.Impersonate;
+import org.ladysnake.impersonate.Impersonator;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.RequiemPlugin;
 import ladysnake.requiem.api.v1.entity.CurableEntityComponent;
@@ -70,6 +70,7 @@ import ladysnake.requiem.api.v1.remnant.RemnantType;
 import ladysnake.requiem.api.v1.remnant.SoulbindingRegistry;
 import ladysnake.requiem.api.v1.remnant.VagrantInteractionRegistry;
 import ladysnake.requiem.common.advancement.criterion.RequiemCriteria;
+import ladysnake.requiem.common.damage.DamageSourcesExt;
 import ladysnake.requiem.common.enchantment.RequiemEnchantments;
 import ladysnake.requiem.common.entity.PlayerShellEntity;
 import ladysnake.requiem.common.entity.RequiemEntities;
@@ -110,6 +111,7 @@ import ladysnake.requiem.core.record.EntityPositionClerk;
 import ladysnake.requiem.core.resurrection.ResurrectionDataLoader;
 import ladysnake.requiem.core.tag.RequiemCoreEntityTags;
 import ladysnake.requiem.core.util.RayHelper;
+import net.minecraft.component.DataComponentTypes;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
@@ -133,6 +135,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectUpdateS2CPacket;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.Holder;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
@@ -217,7 +220,10 @@ public final class VanillaRequiemPlugin implements RequiemPlugin {
 
             return success;
         });
-        HumanityCheckCallback.EVENT.register(possessedEntity -> EnchantmentHelper.getEquipmentLevel(RequiemEnchantments.HUMANITY, possessedEntity));
+        HumanityCheckCallback.EVENT.register(possessedEntity -> EnchantmentHelper.getHighestEquippedLevel(
+            RequiemEnchantments.getHumanityEntry(possessedEntity.getRegistryManager()),
+            possessedEntity
+        ));
         ConsumableItemEvents.POST_CONSUMED.register(RequiemCriteria.USED_TOTEM::trigger);
         SoulCaptureEvents.BEFORE_ATTEMPT.register((stealer, target, captureType) -> Optional.ofNullable(stealer.getStatusEffect(RequiemStatusEffects.ATTRITION)).map(StatusEffectInstance::getAmplifier).orElse(-1) < 3);
         SoulCaptureEvents.BEFORE_ATTEMPT.register((stealer, target, captureType) -> !SoulHolderComponent.isSoulless(target));
@@ -259,7 +265,7 @@ public final class VanillaRequiemPlugin implements RequiemPlugin {
             // effects do not normally get synced after respawn, so we do it ourselves
             // TODO check if still necessary
             for (StatusEffectInstance effect : player.getStatusEffects()) {
-                player.networkHandler.sendPacket(new EntityStatusEffectUpdateS2CPacket(player.getId(), effect));
+                player.networkHandler.send(new EntityStatusEffectUpdateS2CPacket(player.getId(), effect, false));
             }
         }));
         RemnantStateChangeCallback.EVENT.register((player, remnant, cause) -> {
@@ -284,7 +290,7 @@ public final class VanillaRequiemPlugin implements RequiemPlugin {
             if (newType == RemnantTypes.MORTAL) {
                 GameProfile bodyIdentity = Impersonator.get(player).getImpersonatedProfile(PlayerSplitter.BODY_IMPERSONATION);
                 if (bodyIdentity != null) {
-                    player.damage(player.getDamageSources().requiemSources().mortalDysmorphia(player.getGameProfile(), bodyIdentity), 100F);
+                    player.damage(((DamageSourcesExt) player.getDamageSources()).requiemSources().mortalDysmorphia(player.getGameProfile(), bodyIdentity), 100F);
                 }
             }
         });
@@ -469,10 +475,10 @@ public final class VanillaRequiemPlugin implements RequiemPlugin {
 
     @Override
     public void registerSoulBindings(SoulbindingRegistry registry) {
-        registry.registerSoulbound(RequiemStatusEffects.ATTRITION);
-        registry.registerSoulbound(RequiemStatusEffects.EMANCIPATION);
-        registry.registerSoulbound(RequiemStatusEffects.PENANCE);
-        registry.registerSoulbound(RequiemStatusEffects.RECLAMATION);
+        registry.registerSoulbound(RequiemStatusEffects.ATTRITION.value());
+        registry.registerSoulbound(RequiemStatusEffects.EMANCIPATION.value());
+        registry.registerSoulbound(RequiemStatusEffects.PENANCE.value());
+        registry.registerSoulbound(RequiemStatusEffects.RECLAMATION.value());
     }
 
     @Override
@@ -519,12 +525,12 @@ public final class VanillaRequiemPlugin implements RequiemPlugin {
     }
 
     public static TypedActionResult<ItemStack> healWithFood(PlayerEntity player, MobEntity possessed, ItemStack stack, World world, Hand hand) {
-        FoodComponent food = stack.getItem().getFoodComponent();
+        FoodComponent food = stack.get(DataComponentTypes.FOOD);
 
         if (food != null) {
-            possessed.heal(food.getHunger());
-            player.eatFood(world, stack);
-            return TypedActionResult.success(stack);
+            possessed.heal(food.nutrition());
+            ItemStack ret = player.eat(world, stack, food);
+            return TypedActionResult.success(ret);
         }
 
         return TypedActionResult.fail(stack);
@@ -540,17 +546,17 @@ public final class VanillaRequiemPlugin implements RequiemPlugin {
     }
 
     public static TypedActionResult<ItemStack> eatWitchFood(PlayerEntity player, MobEntity possessed, ItemStack stack, World world, Hand hand) {
-        Map<StatusEffect, StatusEffectInstance> before = new HashMap<>(possessed.getActiveStatusEffects());
+        Map<Holder<StatusEffect>, StatusEffectInstance> before = new HashMap<>(possessed.getActiveStatusEffects());
         ItemStack ret = stack.getItem().finishUsing(stack, world, player);
-        Map<StatusEffect, StatusEffectInstance> after = new HashMap<>(possessed.getActiveStatusEffects());
+        Map<Holder<StatusEffect>, StatusEffectInstance> after = new HashMap<>(possessed.getActiveStatusEffects());
         // Remove all negative status effects from the food
         revertHarmfulEffects(player, before, after);
         return TypedActionResult.success(ret);
     }
 
-    private static void revertHarmfulEffects(PlayerEntity player, Map<StatusEffect, StatusEffectInstance> before, Map<StatusEffect, StatusEffectInstance> after) {
-        for (StatusEffect statusEffect : after.keySet()) {
-            if (statusEffect.getType() == StatusEffectType.HARMFUL) {
+    private static void revertHarmfulEffects(PlayerEntity player, Map<Holder<StatusEffect>, StatusEffectInstance> before, Map<Holder<StatusEffect>, StatusEffectInstance> after) {
+        for (Holder<StatusEffect> statusEffect : after.keySet()) {
+            if (statusEffect.value().getType() == StatusEffectType.HARMFUL) {
                 StatusEffectInstance previous = before.get(statusEffect);
                 StatusEffectInstance current = after.get(statusEffect);
                 if (!Objects.equals(previous, current)) {
@@ -563,8 +569,7 @@ public final class VanillaRequiemPlugin implements RequiemPlugin {
                             previous.isAmbient(),
                             previous.shouldShowParticles(),
                             previous.shouldShowIcon(),
-                            previous,
-                            statusEffect.getFactorData()
+                            previous
                         ));
                     }
                 }

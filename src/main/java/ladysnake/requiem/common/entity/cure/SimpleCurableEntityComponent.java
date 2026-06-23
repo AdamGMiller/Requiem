@@ -36,6 +36,7 @@ package ladysnake.requiem.common.entity.cure;
 
 import ladysnake.requiem.api.v1.entity.CurableEntityComponent;
 import ladysnake.requiem.core.tag.RequiemCoreEntityTags;
+import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.SpawnReason;
@@ -44,6 +45,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.world.ServerWorld;
 import org.jetbrains.annotations.Nullable;
 
@@ -67,12 +69,12 @@ public class SimpleCurableEntityComponent implements CurableEntityComponent {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         if (tag.contains("cured")) this.cured = tag.getBoolean("cured");
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
         if (this.cured) {
             tag.putBoolean("cured", true);
         }
@@ -96,14 +98,14 @@ public class SimpleCurableEntityComponent implements CurableEntityComponent {
             for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
                 ItemStack itemStack = this.entity.getEquippedStack(equipmentSlot);
                 if (!itemStack.isEmpty()) {
-                    if (EnchantmentHelper.hasBindingCurse(itemStack)) {
+                    if (EnchantmentHelper.has(itemStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)) {
                         cured.getStackReference(equipmentSlot.getEntitySlotId() + 300).set(itemStack);
                     } else {
                         this.entity.dropStack(itemStack);
                     }
                 }
             }
-            cured.initialize(((ServerWorld) this.entity.getWorld()), this.entity.getWorld().getLocalDifficulty(cured.getBlockPos()), SpawnReason.CONVERSION, null, null);
+            cured.initialize(((ServerWorld) this.entity.getWorld()), this.entity.getWorld().getLocalDifficulty(cured.getBlockPos()), SpawnReason.CONVERSION, null);
             cured.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
             cured.setBaby(this.entity.isBaby());
 

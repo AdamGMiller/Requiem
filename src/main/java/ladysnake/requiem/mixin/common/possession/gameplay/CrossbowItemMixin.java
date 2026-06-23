@@ -36,6 +36,8 @@ package ladysnake.requiem.mixin.common.possession.gameplay;
 
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import ladysnake.requiem.common.VanillaRequiemPlugin;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.CrossbowUser;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -56,6 +58,31 @@ public abstract class CrossbowItemMixin extends RangedWeaponItem {
         super(settings);
     }
 
+    private static void requiem$markInfinityShot(ItemStack crossbow) {
+        crossbow.apply(
+            DataComponentTypes.CUSTOM_DATA,
+            NbtComponent.DEFAULT,
+            customData -> customData.apply(nbt -> nbt.putBoolean(VanillaRequiemPlugin.INFINITY_SHOT_TAG, true))
+        );
+    }
+
+    private static boolean requiem$consumeInfinityShot(ItemStack crossbow) {
+        NbtComponent customData = crossbow.get(DataComponentTypes.CUSTOM_DATA);
+        if (customData != null && customData.containsKey(VanillaRequiemPlugin.INFINITY_SHOT_TAG)) {
+            NbtCompound nbt = customData.copy();
+            if (nbt.getBoolean(VanillaRequiemPlugin.INFINITY_SHOT_TAG)) {
+                nbt.remove(VanillaRequiemPlugin.INFINITY_SHOT_TAG);
+                if (nbt.isEmpty()) {
+                    crossbow.remove(DataComponentTypes.CUSTOM_DATA);
+                } else {
+                    crossbow.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
     @ModifyVariable(method = "loadProjectiles", at = @At(value = "STORE", ordinal = 0), ordinal = 0)
     private static boolean giveCrossbowInfinity(boolean creative, LivingEntity shooter, ItemStack crossbow) {
         if (!creative) {
@@ -65,7 +92,7 @@ public abstract class CrossbowItemMixin extends RangedWeaponItem {
             // - if we tell the client to *not* eat an arrow but the server does, the server will update back => everything's fine
             // so we default to telling the client that we are never using arrows and letting the server do the work
             if (possessed instanceof CrossbowUser && (shooter.getRandom().nextFloat() < 0.5f || shooter.getWorld().isClient)) {
-                crossbow.getOrCreateNbt().putBoolean(VanillaRequiemPlugin.INFINITY_SHOT_TAG, true);
+                requiem$markInfinityShot(crossbow);
                 return true;
             }
         }
@@ -75,9 +102,7 @@ public abstract class CrossbowItemMixin extends RangedWeaponItem {
     @ModifyVariable(method = "shoot", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private static boolean preventBoltPickup(boolean creative, World world, LivingEntity shooter, Hand hand, ItemStack crossbow, ItemStack projectile, float soundPitch, boolean creative2, float speed, float divergence, float simulated) {
         if (!world.isClient && simulated == 0) {
-            NbtCompound tag = crossbow.getNbt();
-            if (tag != null && tag.getBoolean(VanillaRequiemPlugin.INFINITY_SHOT_TAG)) {
-                tag.remove(VanillaRequiemPlugin.INFINITY_SHOT_TAG);
+            if (requiem$consumeInfinityShot(crossbow)) {
                 return true;
             }
         }

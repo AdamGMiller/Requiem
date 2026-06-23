@@ -34,16 +34,16 @@
  */
 package ladysnake.requiem.mixin.common.possession.gameplay.ability;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import ladysnake.requiem.api.v1.possession.Possessable;
 import net.minecraft.entity.passive.PufferfishEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(PufferfishEntity.class)
 public abstract class PufferfishEntityMixin {
-    @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/passive/PufferfishEntity;isServer()Z"), require = 0)
-    private boolean allowInflating(PufferfishEntity pufferfishEntity) {
-        return pufferfishEntity.isServer() || ((Possessable) pufferfishEntity).isBeingPossessed();
+    @ModifyExpressionValue(method = "tick", at = @At(value = "FIELD", target = "Lnet/minecraft/world/World;isClient:Z", ordinal = 0), require = 0)
+    private boolean allowInflating(boolean isClient) {
+        return isClient && !((Possessable) this).isBeingPossessed();
     }
 }

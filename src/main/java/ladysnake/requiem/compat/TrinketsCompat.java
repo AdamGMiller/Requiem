@@ -37,24 +37,27 @@ package ladysnake.requiem.compat;
 import com.google.common.base.Suppliers;
 import org.ladysnake.cca.api.v3.component.ComponentKey;
 import org.ladysnake.cca.api.v3.component.ComponentRegistry;
-import org.ladysnake.cca.api.v3.entity.PlayerCopyCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import ladysnake.requiem.api.v1.annotation.CalledThroughReflection;
 import ladysnake.requiem.api.v1.remnant.MobResurrectable;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.Util;
 
 import java.util.function.Supplier;
 
 public final class TrinketsCompat {
-    private static final Supplier<ComponentKey<?>> TRINKETS = Suppliers.memoize(() -> ComponentRegistry.get(Identifier.of("trinkets:trinkets")));
+    private static final Supplier<ComponentKey<?>> TRINKETS = Suppliers.memoize(() -> ComponentRegistry.get(Identifier.of("trinkets", "trinkets")));
 
     @CalledThroughReflection
     public static void init() {
-        PlayerCopyCallback.EVENT.register((original, clone, lossless) -> {
+        ServerPlayerEvents.COPY_FROM.register((original, clone, lossless) -> {
             ComponentKey<?> trinketsKey = TRINKETS.get();
             if (trinketsKey != null && ((MobResurrectable) original).hasResurrectionEntity()) {
-                trinketsKey.get(clone).readFromNbt(Util.make(new NbtCompound(), trinketsKey.get(original)::writeToNbt));
+                HolderLookup.Provider registries = clone.getRegistryManager();
+                NbtCompound nbt = new NbtCompound();
+                trinketsKey.get(original).writeToNbt(nbt, registries);
+                trinketsKey.get(clone).readFromNbt(nbt, registries);
             }
         });
     }

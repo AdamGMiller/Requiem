@@ -34,28 +34,35 @@
  */
 package ladysnake.requiem.common.loot;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import ladysnake.requiem.api.v1.record.EntityPointer;
 import net.minecraft.entity.Entity;
+import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.entity.DistancePredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.JsonHelper;
 import net.minecraft.util.math.Vec3d;
 import org.jetbrains.annotations.Nullable;
 
 public record EntityRefPredicate(DistancePredicate distance, LocationPredicate location, EntityPredicate entity) {
     public static final EntityRefPredicate ANY = new EntityRefPredicate(
-        DistancePredicate.ANY,
-        LocationPredicate.ANY,
-        EntityPredicate.ANY
+        new DistancePredicate(NumberRange.FloatRange.ANY, NumberRange.FloatRange.ANY, NumberRange.FloatRange.ANY, NumberRange.FloatRange.ANY, NumberRange.FloatRange.ANY),
+        LocationPredicate.Builder.create().build(),
+        EntityPredicate.Builder.create().build()
+    );
+    public static final Codec<EntityRefPredicate> CODEC = Codec.withAlternative(
+        RecordCodecBuilder.create(instance -> instance.group(
+            DistancePredicate.CODEC.optionalFieldOf("distance", ANY.distance).forGetter(EntityRefPredicate::distance),
+            LocationPredicate.CODEC.optionalFieldOf("location", ANY.location).forGetter(EntityRefPredicate::location),
+            EntityPredicate.CODEC.optionalFieldOf("entity", ANY.entity).forGetter(EntityRefPredicate::entity)
+        ).apply(instance, EntityRefPredicate::new)),
+        Codec.unit(ANY)
     );
 
     public boolean test(ServerWorld world, @Nullable Vec3d origin, @Nullable EntityPointer entityPointer) {
-        if (this == ANY) {
+        if (this.equals(ANY)) {
             return true;
         } else if (entityPointer == null) {
             return false;
@@ -63,7 +70,7 @@ public record EntityRefPredicate(DistancePredicate distance, LocationPredicate l
             Vec3d location = entityPointer.pos();
 
             if (origin == null) {
-                if (this.distance != DistancePredicate.ANY) {
+                if (!this.distance.equals(ANY.distance)) {
                     return false;
                 }
             } else if (!this.distance.test(origin.getX(), origin.getY(), origin.getZ(), location.x, location.y, location.z)) {
@@ -79,27 +86,4 @@ public record EntityRefPredicate(DistancePredicate distance, LocationPredicate l
         }
     }
 
-    public JsonElement toJson() {
-        if (this == ANY) {
-            return JsonNull.INSTANCE;
-        } else {
-            JsonObject json = new JsonObject();
-            json.add("distance", this.distance.toJson());
-            json.add("location", this.location.toJson());
-            json.add("entity", this.entity.toJson());
-            return json;
-        }
-    }
-
-    public static EntityRefPredicate fromJson(@Nullable JsonElement json) {
-        if (json == null || json.isJsonNull()) {
-            return ANY;
-        } else {
-            JsonObject jsonObject = JsonHelper.asObject(json, "entity_ref");
-            DistancePredicate distance = DistancePredicate.fromJson(jsonObject.get("distance"));
-            LocationPredicate location = LocationPredicate.fromJson(jsonObject.get("location"));
-            EntityPredicate entity = EntityPredicate.method_8913(jsonObject.get("entity"));
-            return new EntityRefPredicate(distance, location, entity);
-        }
-    }
 }

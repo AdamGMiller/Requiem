@@ -58,7 +58,7 @@ public abstract class GameRendererMixin {
         assert this.client.player != null;
         float f = PenanceComponent.KEY.get(this.client.player).getOverlayStrength(tickDelta);
         if (f > 0.0F) {
-            RequiemClient.instance().fxRenderer().renderPenanceOverlay(RequiemStatusEffects.PENANCE.getColor(), f);
+            RequiemClient.instance().fxRenderer().renderPenanceOverlay(RequiemStatusEffects.PENANCE.value().getColor(), f);
         }
     }
 

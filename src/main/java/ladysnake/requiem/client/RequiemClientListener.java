@@ -51,11 +51,11 @@ import ladysnake.requiem.common.possession.item.PossessionItemOverrideWrapper;
 import ladysnake.requiem.common.tag.RequiemEntityTypeTags;
 import ladysnake.requiem.core.tag.RequiemCoreEntityTags;
 import ladysnake.requiem.core.util.ItemUtil;
-import ladysnake.satin.api.event.ShaderEffectRenderCallback;
+import org.ladysnake.satin.api.event.ShaderEffectRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.client.item.TooltipConfig;
 import net.minecraft.entity.CrossbowUser;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
 import net.minecraft.entity.mob.DrownedEntity;
@@ -75,14 +75,12 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
 import org.apache.commons.lang3.mutable.MutableBoolean;
-import org.quiltmc.qsl.lifecycle.api.client.event.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 
 import javax.annotation.Nullable;
 import java.util.List;
 
-public final class RequiemClientListener implements
-    ClientTickEvents.End,
-    ItemTooltipCallback {
+public final class RequiemClientListener implements ItemTooltipCallback {
 
     private static boolean skipNextGuardian = false;
 
@@ -102,7 +100,7 @@ public final class RequiemClientListener implements
     }
 
     void registerCallbacks() {
-        ClientTickEvents.END.register(this);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> this.onEndTick(client));
         // Make the crosshair purple when able to teleport to the Overworld using an enderman
         CrosshairRenderCallback.EVENT.register(Requiem.id("enderman_color"), this::drawEnderCrosshair);
         // Add custom tooltips to items when the player is possessing certain entities
@@ -127,7 +125,7 @@ public final class RequiemClientListener implements
         });
         ShaderEffectRenderCallback.EVENT.register(GhostParticle::draw);
         MutableBoolean wasLookingAtShell = new MutableBoolean();
-        ClientTickEvents.START.register(client -> {
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
             if (client.player != null && client.targetedEntity instanceof FakeClientPlayerEntity fp
                 && fp.getType() == RequiemEntities.PLAYER_SHELL) {
                 if (PossessionComponent.getHost(client.player) != null
@@ -150,8 +148,7 @@ public final class RequiemClientListener implements
         });
     }
 
-    @Override
-    public void endClientTick(MinecraftClient client) {
+    public void onEndTick(MinecraftClient client) {
         if (client.player != null) {
             MobEntity possessedEntity = PossessionComponent.get(client.player).getHost();
 
@@ -172,7 +169,7 @@ public final class RequiemClientListener implements
     }
 
     @Override
-    public void onTooltipBuilt(ItemStack item, @Nullable PlayerEntity player, @SuppressWarnings("unused") TooltipContext context, List<Text> lines) {
+    public void onTooltipBuilt(ItemStack item, @Nullable PlayerEntity player, @SuppressWarnings("unused") TooltipConfig context, List<Text> lines) {
         if (player != null) {
             MobEntity possessed = PossessionComponent.get(player).getHost();
             if (possessed == null) {

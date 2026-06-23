@@ -43,21 +43,21 @@ import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import ladysnake.requiem.common.screen.RiftScreenHandler;
 import ladysnake.requiem.common.tag.RequiemEntityTypeTags;
 import ladysnake.requiem.core.RequiemCoreNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.nbt.NbtOps;
-import org.quiltmc.qsl.networking.api.ServerPlayNetworking;
 
 import static ladysnake.requiem.common.network.RequiemNetworking.*;
 
 public final class ServerMessageHandling {
 
     public static void init() {
-        ServerPlayNetworking.registerGlobalReceiver(RequiemCoreNetworking.USE_DIRECT_ABILITY, (server, player, handler, buf, responseSender) -> {
-            AbilityType type = buf.readEnumConstant(AbilityType.class);
-            int entityId = buf.readVarInt();
-            server.execute(() -> {
+        ServerPlayNetworking.registerGlobalReceiver(RequiemCoreNetworking.DirectAbilityPayload.ID, (payload, context) -> {
+            AbilityType type = payload.type();
+            int entityId = payload.entityId();
+            context.player().server.execute(() -> {
+                var player = context.player();
                 MobAbilityController abilityController = MobAbilityController.get(player);
                 Entity targetedEntity = player.getWorld().getEntityById(entityId);
 
@@ -70,28 +70,30 @@ public final class ServerMessageHandling {
                 MobAbilityController.KEY.sync(player);
             });
         });
-        ServerPlayNetworking.registerGlobalReceiver(USE_INDIRECT_ABILITY, (server, player, handler, buf, responseSender) -> {
-            AbilityType type = buf.readEnumConstant(AbilityType.class);
-            server.execute(() -> MobAbilityController.get(player).useIndirect(type));
+        ServerPlayNetworking.registerGlobalReceiver(IndirectAbilityPayload.ID, (payload, context) -> {
+            AbilityType type = payload.type();
+            context.player().server.execute(() -> MobAbilityController.get(context.player()).useIndirect(type));
         });
-        ServerPlayNetworking.registerGlobalReceiver(ETHEREAL_FRACTURE, (server, player, handler, buf, responseSender) -> server.execute(() ->
-            InitiateFractureCallback.EVENT.invoker().performFracture(player)));
-        ServerPlayNetworking.registerGlobalReceiver(RequiemCoreNetworking.HUGGING_WALL, (server, player, handler, buf, responseSender) -> {
-            boolean yes = buf.readBoolean();
+        ServerPlayNetworking.registerGlobalReceiver(EtherealFracturePayload.ID, (payload, context) -> context.player().server.execute(() ->
+            InitiateFractureCallback.EVENT.invoker().performFracture(context.player())));
+        ServerPlayNetworking.registerGlobalReceiver(RequiemCoreNetworking.HuggingWallPayload.ID, (payload, context) -> {
+            boolean yes = payload.hugging();
             // Possible failure points: the player may not actually be against a block, or it may not have the right movement
             // we do not handle those right now, as movement is entirely done clientside
-            server.execute(() -> MovementAlterer.get(player).hugWall(yes));
+            context.player().server.execute(() -> MovementAlterer.get(context.player()).hugWall(yes));
         });
-        ServerPlayNetworking.registerGlobalReceiver(OPEN_CRAFTING_MENU, (server, player, handler, buf, responseSender) -> server.execute(() -> {
+        ServerPlayNetworking.registerGlobalReceiver(OpenCraftingPayload.ID, (payload, context) -> context.player().server.execute(() -> {
+            var player = context.player();
             MobEntity possessed = PossessionComponent.get(player).getHost();
             if (possessed != null && possessed.getType().isIn(RequiemEntityTypeTags.SUPERCRAFTERS)) {
                 player.openHandledScreen(Blocks.CRAFTING_TABLE.getDefaultState().createScreenHandlerFactory(player.getWorld(), player.getBlockPos()));
             }
         }));
-        ServerPlayNetworking.registerGlobalReceiver(USE_RIFT, (server, player, handler, buf, responseSender) -> {
-            ObeliskDescriptor target = buf.decode(NbtOps.INSTANCE, ObeliskDescriptor.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(UseRiftPayload.ID, (payload, context) -> {
+            ObeliskDescriptor target = payload.target();
 
-            server.execute(() -> {
+            context.player().server.execute(() -> {
+                var player = context.player();
                 if (player.currentScreenHandler instanceof RiftScreenHandler riftScreenHandler) {
                     riftScreenHandler.useRift(player, target);
                 }

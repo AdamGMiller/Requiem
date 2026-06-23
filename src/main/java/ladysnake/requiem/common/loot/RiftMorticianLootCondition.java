@@ -35,20 +35,22 @@
 package ladysnake.requiem.common.loot;
 
 import com.google.common.collect.ImmutableSet;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonSerializationContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import ladysnake.requiem.common.entity.MorticianEntity;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.condition.LootConditionType;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.context.LootContextParameter;
-import net.minecraft.util.JsonHelper;
-import net.minecraft.util.JsonSerializer;
 
 import java.util.Set;
 
 public class RiftMorticianLootCondition implements LootCondition {
+    public static final MapCodec<RiftMorticianLootCondition> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+        Codec.STRING.xmap(LootContext.EntityTarget::fromString, LootContext.EntityTarget::asString).fieldOf("entity").forGetter(condition -> condition.entity)
+    ).apply(instance, RiftMorticianLootCondition::new));
+
     private final LootContext.EntityTarget entity;
 
     public RiftMorticianLootCondition(LootContext.EntityTarget entity) {
@@ -68,19 +70,5 @@ public class RiftMorticianLootCondition implements LootCondition {
     @Override
     public boolean test(LootContext lootContext) {
         return lootContext.get(this.entity.getParameter()) instanceof MorticianEntity mortician && mortician.isObeliskProjection();
-    }
-
-    public static class Serializer implements JsonSerializer<RiftMorticianLootCondition> {
-        @Override
-        public void toJson(JsonObject jsonObject, RiftMorticianLootCondition condition, JsonSerializationContext ctx) {
-            jsonObject.add("entity", ctx.serialize(condition.entity));
-        }
-
-        @Override
-        public RiftMorticianLootCondition fromJson(JsonObject jsonObject, JsonDeserializationContext ctx) {
-            return new RiftMorticianLootCondition(
-                JsonHelper.deserialize(jsonObject, "entity", ctx, LootContext.EntityTarget.class)
-            );
-        }
     }
 }

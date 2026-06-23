@@ -89,6 +89,9 @@ public abstract class LocationPredicateMixin {
         //noinspection ConstantConditions
         ((LocationPredicateMixin) (Object) cir.getReturnValue()).requiem$biomeTag
             = TagKey.createCodec(RegistryKeys.BIOME).parse(JsonOps.INSTANCE, biomeCategory)
-            .getOrThrow(false, msg -> Requiem.LOGGER.error("[Requiem] Failed to parse biome_tag extension to LocationPredicate: {}", msg));
+            .getOrThrow(msg -> {
+                Requiem.LOGGER.error("[Requiem] Failed to parse biome_tag extension to LocationPredicate: {}", msg);
+                return new IllegalArgumentException(msg);
+            });
     }
 }

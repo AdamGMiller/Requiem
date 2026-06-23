@@ -36,6 +36,7 @@ package ladysnake.requiem.mixin.common.data;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.JsonOps;
 import ladysnake.requiem.api.v1.internal.ProtoPossessable;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
 import net.minecraft.entity.Entity;
@@ -84,6 +85,9 @@ public abstract class EntityPredicateMixin {
             ret.requiem$canBeCured
                 = JsonHelper.getBoolean(entityData, "requiem:can_be_cured");
         }
-        ret.requiem$healthFraction = NumberRange.FloatRange.fromJson(entityData.get("requiem:health_fraction"));
+        JsonElement healthFraction = entityData.get("requiem:health_fraction");
+        ret.requiem$healthFraction = healthFraction == null
+            ? NumberRange.FloatRange.ANY
+            : NumberRange.FloatRange.CODEC.parse(JsonOps.INSTANCE, healthFraction).getOrThrow();
     }
 }

@@ -35,9 +35,11 @@
 package ladysnake.requiem.common.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import ladysnake.requiem.core.entity.SoulHolderComponent;
 import ladysnake.requiem.core.tag.RequiemCoreEntityTags;
-import net.minecraft.command.CommandException;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -51,6 +53,12 @@ import static net.minecraft.server.command.CommandManager.literal;
 
 public final class RequiemSoulCommand {
     public static final String SOUL_SUBCOMMAND = "soul";
+    private static final DynamicCommandExceptionType SET_NOT_LIVING_EXCEPTION = new DynamicCommandExceptionType(
+        entity -> Text.translatable("requiem:commands.soul.set.fail.not_living", entity)
+    );
+    private static final SimpleCommandExceptionType PERMANENTLY_SOULLESS_EXCEPTION = new SimpleCommandExceptionType(
+        Text.translatable("requiem:commands.soul.set.fail.permanently_soulless")
+    );
 
     public static LiteralArgumentBuilder<ServerCommandSource> soulSubcommand() {
         return literal(SOUL_SUBCOMMAND)
@@ -74,15 +82,15 @@ public final class RequiemSoulCommand {
                     .executes(context -> removeSoul(context.getSource(), EntityArgumentType.getEntities(context, "target"), false))));
     }
 
-    private static int removeSoul(ServerCommandSource source, Collection<? extends Entity> targets, boolean soulless) {
+    private static int removeSoul(ServerCommandSource source, Collection<? extends Entity> targets, boolean soulless) throws CommandSyntaxException {
         int count = 0;
         for (Entity target : targets) {
             if (!(target instanceof LivingEntity living)) {
-                throw new CommandException(Text.translatable("requiem:commands.soul.set.fail.not_living", target.getDisplayName()));
+                throw SET_NOT_LIVING_EXCEPTION.create(target.getDisplayName());
             }
 
             if (target.getType().isIn(RequiemCoreEntityTags.SOULLESS)) {
-                throw new CommandException(Text.translatable("requiem:commands.soul.set.fail.permanently_soulless"));
+                throw PERMANENTLY_SOULLESS_EXCEPTION.create();
             }
 
             if (SoulHolderComponent.isSoulless(living) != soulless) {

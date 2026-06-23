@@ -40,7 +40,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import ladysnake.requiem.api.v1.remnant.SoulbindingRegistry;
 import ladysnake.requiem.client.RequiemClient;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.hud.InGameHud;
+import net.minecraft.client.gui.hud.in_game.InGameHud;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.StatusEffectSpriteManager;
 import net.minecraft.entity.effect.StatusEffect;
@@ -69,7 +69,7 @@ public abstract class InGameHudMixin {
     // ModifyVariable is only used to capture the local variable more easily
     @ModifyArg(method = "renderStatusEffectOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawTexture(Lnet/minecraft/util/Identifier;IIIIII)V"))
     private Identifier customizeDrawnBackground(Identifier texture, @Local StatusEffectInstance statusEffectInstance) {
-        if (SoulbindingRegistry.instance().isSoulbound(statusEffectInstance.getEffectType())) {
+        if (SoulbindingRegistry.instance().isSoulbound(statusEffectInstance.getEffectType().value())) {
             assert this.client != null;
             //RenderSystem.setShaderTexture(0, RequiemClient.SOULBOUND_BACKGROUND);
             return RequiemClient.SOULBOUND_BACKGROUND;

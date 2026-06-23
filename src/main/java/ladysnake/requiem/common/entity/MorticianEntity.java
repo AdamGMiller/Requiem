@@ -56,7 +56,6 @@ import ladysnake.requiem.common.remnant.RemnantTypes;
 import ladysnake.requiem.common.sound.RequiemSoundEvents;
 import ladysnake.requiem.core.record.EntityPositionClerk;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
-import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -86,6 +85,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.predicate.DataComponentPredicate;
+import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -100,6 +101,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.int_provider.UniformIntProvider;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOffers;
+import net.minecraft.village.TradeableItem;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -115,20 +117,34 @@ public class MorticianEntity extends MerchantEntity implements Angerable {
     public static final int MAX_LINK_DISTANCE = 20;
     public static final TradeOffers.Factory[] TRADES = new TradeOffers.Factory[]{
         (entity, random) -> new RemnantTradeOffer(
-            new TradeOffer(new ItemStack(Items.GOLD_INGOT, 32), new ItemStack(Items.NETHERITE_INGOT), new ItemStack(RequiemItems.SEALED_REMNANT_VESSEL), 1, 1, 0.05F),
-            new TradeOffer(new ItemStack(RequiemItems.EMPTY_SOUL_VESSEL), new ItemStack(Items.NETHERITE_INGOT, 1), new ItemStack(RequiemItems.SEALED_REMNANT_VESSEL), 1, 1, 0.05F), true),
-        (entity, random) -> new TradeOffer(new ItemStack(RequiemItems.SHATTERED_SOUL_VESSEL), new ItemStack(Items.GOLD_INGOT), new ItemStack(RequiemItems.EMPTY_SOUL_VESSEL), 10, 1, 0.05F),
-        (entity, random) -> new TradeOffer(EnchantedBookItem.forEnchantment(new EnchantmentLevelEntry(RequiemEnchantments.HUMANITY, 1)), new ItemStack(Items.GOLD_INGOT, 20), EnchantedBookItem.forEnchantment(new EnchantmentLevelEntry(RequiemEnchantments.HUMANITY, 2)), 5, 1, 0.05F),
-        (entity, random) -> new TradeOffer(FilledSoulVesselItem.forEntityType(entity.getWorld().getDimension().ultraWarm() ? EntityType.PIGLIN : EntityType.VILLAGER), new ItemStack(Items.GOLD_INGOT, 5), new ItemStack(RequiemItems.ICHOR_VESSEL_EMANCIPATION), 10, 1, 0.05F),
-        (entity, random) -> new TradeOffer(FilledSoulVesselItem.forEntityType(EntityType.AXOLOTL), new ItemStack(Items.GOLD_INGOT, 5), new ItemStack(RequiemItems.ICHOR_VESSEL_RECLAMATION), 10, 1, 0.05F),
-        (entity, random) -> new TradeOffer(FilledSoulVesselItem.forEntityType(EntityType.GHAST), new ItemStack(Items.GOLD_INGOT, 5), new ItemStack(RequiemItems.ICHOR_VESSEL_ATTRITION), 10, 1, 0.05F),
-        (entity, random) -> new TradeOffer(FilledSoulVesselItem.forEntityType(EntityType.PILLAGER), new ItemStack(Items.GOLD_INGOT, 5), new ItemStack(RequiemItems.ICHOR_VESSEL_PENANCE), 10, 1, 0.05F)
+            new TradeOffer(new TradeableItem(Items.GOLD_INGOT, 32), Optional.of(new TradeableItem(Items.NETHERITE_INGOT)), new ItemStack(RequiemItems.SEALED_REMNANT_VESSEL), 1, 1, 0.05F),
+            new TradeOffer(new TradeableItem(RequiemItems.EMPTY_SOUL_VESSEL), Optional.of(new TradeableItem(Items.NETHERITE_INGOT)), new ItemStack(RequiemItems.SEALED_REMNANT_VESSEL), 1, 1, 0.05F), true),
+        (entity, random) -> new TradeOffer(new TradeableItem(RequiemItems.SHATTERED_SOUL_VESSEL), Optional.of(new TradeableItem(Items.GOLD_INGOT)), new ItemStack(RequiemItems.EMPTY_SOUL_VESSEL), 10, 1, 0.05F),
+        (entity, random) -> {
+            var humanity = RequiemEnchantments.getHumanityEntry(entity.getWorld().getRegistryManager());
+            return new TradeOffer(
+                tradeable(EnchantedBookItem.forEnchantment(new EnchantmentLevelEntry(humanity, 1))),
+                Optional.of(new TradeableItem(Items.GOLD_INGOT, 20)),
+                EnchantedBookItem.forEnchantment(new EnchantmentLevelEntry(humanity, 2)),
+                5,
+                1,
+                0.05F
+            );
+        },
+        (entity, random) -> new TradeOffer(tradeable(FilledSoulVesselItem.forEntityType(entity.getWorld().getDimension().ultraWarm() ? EntityType.PIGLIN : EntityType.VILLAGER)), Optional.of(new TradeableItem(Items.GOLD_INGOT, 5)), new ItemStack(RequiemItems.ICHOR_VESSEL_EMANCIPATION), 10, 1, 0.05F),
+        (entity, random) -> new TradeOffer(tradeable(FilledSoulVesselItem.forEntityType(EntityType.AXOLOTL)), Optional.of(new TradeableItem(Items.GOLD_INGOT, 5)), new ItemStack(RequiemItems.ICHOR_VESSEL_RECLAMATION), 10, 1, 0.05F),
+        (entity, random) -> new TradeOffer(tradeable(FilledSoulVesselItem.forEntityType(EntityType.GHAST)), Optional.of(new TradeableItem(Items.GOLD_INGOT, 5)), new ItemStack(RequiemItems.ICHOR_VESSEL_ATTRITION), 10, 1, 0.05F),
+        (entity, random) -> new TradeOffer(tradeable(FilledSoulVesselItem.forEntityType(EntityType.PILLAGER)), Optional.of(new TradeableItem(Items.GOLD_INGOT, 5)), new ItemStack(RequiemItems.ICHOR_VESSEL_PENANCE), 10, 1, 0.05F)
     };
     private static final UniformIntProvider ANGER_TIME_RANGE = TimeHelper.betweenSeconds(20, 39);
     public static final TrackedData<Boolean> OBELISK_PROJECTION = DataTracker.registerData(MorticianEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     public static final TrackedData<Integer> FADING_TICKS = DataTracker.registerData(MorticianEntity.class, TrackedDataHandlerRegistry.INTEGER);
     public static final TrackedData<Byte> SPELL = DataTracker.registerData(MorticianEntity.class, TrackedDataHandlerRegistry.BYTE);
     public static final int DESPAWN_DELAY = 20 * 30;
+
+    private static TradeableItem tradeable(ItemStack stack) {
+        return new TradeableItem(stack.getHolder(), stack.getCount(), DataComponentPredicate.create(stack.getComponents()), stack);
+    }
 
     public static DefaultAttributeContainer.Builder createMorticianAttributes() {
         return MobEntity.createAttributes().add(RequiemEntityAttributes.SOUL_OFFENSE, 30);
@@ -146,11 +162,11 @@ public class MorticianEntity extends MerchantEntity implements Angerable {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.getDataTracker().startTracking(OBELISK_PROJECTION, false);
-        this.getDataTracker().startTracking(FADING_TICKS, 0);
-        this.getDataTracker().startTracking(SPELL, (byte) 0);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(OBELISK_PROJECTION, false);
+        builder.add(FADING_TICKS, 0);
+        builder.add(SPELL, (byte) 0);
     }
 
     @Override
@@ -216,19 +232,12 @@ public class MorticianEntity extends MerchantEntity implements Angerable {
     }
 
     @Override
-    public boolean shouldDisplaySoulSpeedEffects() {
-        return super.shouldDisplaySoulSpeedEffects()
-            || this.age % 5 == 0 && this.getVelocity().x != 0.0D && this.getVelocity().z != 0.0D && this.isOnSoulSpeedBlock();
-    }
-
-    @Override
     protected float getVelocityMultiplier() {
         return this.isOnSoulSpeedBlock() ? 1.2F : super.getVelocityMultiplier();
     }
 
-    @Override
-    public EntityGroup getGroup() {
-        return EntityGroup.UNDEAD;
+    private boolean isOnSoulSpeedBlock() {
+        return this.getWorld().getBlockState(this.getVelocityAffectingPos()).isIn(BlockTags.SOUL_SPEED_BLOCKS);
     }
 
     @Override

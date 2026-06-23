@@ -36,6 +36,7 @@ package ladysnake.requiem.common.possession.item;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import ladysnake.requiem.api.v1.util.MoreCodecs;
@@ -69,7 +70,7 @@ public record PossessionItemOverrideWrapper(
     public static final int CURRENT_SCHEMA_VERSION = 0;
 
     // the fun bit is that V0 is both a schema version and an override type, so we need to flatten some stuff here
-    public static final Codec<PossessionItemOverrideWrapper> CODEC_V0 = RecordCodecBuilder.create((instance) -> instance.group(
+    public static final MapCodec<PossessionItemOverrideWrapper> CODEC_V0 = RecordCodecBuilder.mapCodec((instance) -> instance.group(
         Codec.INT.optionalFieldOf("priority", 100).forGetter(PossessionItemOverrideWrapper::priority),
         Codec.BOOL.optionalFieldOf("enabled", true).forGetter(PossessionItemOverrideWrapper::enabled),
         MoreCodecs.text(MoreCodecs.DYNAMIC_JSON).optionalFieldOf("tooltip").forGetter(w -> w.tooltip),
@@ -78,7 +79,7 @@ public record PossessionItemOverrideWrapper(
         OldPossessionItemOverride.Result.CODEC.fieldOf("result").forGetter(w -> ((OldPossessionItemOverride) w.override).result())
     ).apply(instance, (p, e, t, req, u, res) -> new PossessionItemOverrideWrapper(p, e, t, req.possessed, new OldPossessionItemOverride(req, u, res))));
 
-    public static final Codec<PossessionItemOverrideWrapper> CODEC_V1 = codecV1(MoreCodecs.DYNAMIC_JSON);
+    public static final MapCodec<PossessionItemOverrideWrapper> CODEC_V1 = codecV1(MoreCodecs.DYNAMIC_JSON);
 
     public static final Codec<PossessionItemOverrideWrapper> CODEC = PolymorphicCodecBuilder.create("schema_version", Codec.INT, (PossessionItemOverrideWrapper o) -> CURRENT_SCHEMA_VERSION)
         .with(0, CODEC_V0)
@@ -87,10 +88,10 @@ public record PossessionItemOverrideWrapper(
         .xmap(PossessionItemOverrideWrapper::initNow, Function.identity());
 
     // The compressed NBT codec used by PacketByteBuf#encode fails on nulls, so we cannot use regular JSON objects
-    public static final Codec<PossessionItemOverrideWrapper> NETWORK_CODEC = codecV1(MoreCodecs.STRING_JSON);
+    public static final Codec<PossessionItemOverrideWrapper> NETWORK_CODEC = codecV1(MoreCodecs.STRING_JSON).codec();
 
-    private static Codec<PossessionItemOverrideWrapper> codecV1(Codec<JsonElement> jsonCodec) {
-        return RecordCodecBuilder.create(instance -> instance.group(
+    private static MapCodec<PossessionItemOverrideWrapper> codecV1(Codec<JsonElement> jsonCodec) {
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(
             Codec.INT.optionalFieldOf("priority", 100).forGetter(PossessionItemOverrideWrapper::priority),
             Codec.BOOL.optionalFieldOf("enabled", true).forGetter(PossessionItemOverrideWrapper::enabled),
             MoreCodecs.text(jsonCodec).optionalFieldOf("tooltip").forGetter(o -> o.tooltip),
@@ -171,7 +172,6 @@ public record PossessionItemOverrideWrapper(
     }
 
     public PossessionItemOverrideWrapper initNow() {
-        this.mob.initNow();
         this.override.initNow();
         return this;
     }

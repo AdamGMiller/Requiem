@@ -40,13 +40,17 @@ import ladysnake.requiem.common.entity.ReleasedSoulEntity;
 import ladysnake.requiem.common.entity.RequiemEntities;
 import ladysnake.requiem.common.sound.RequiemSoundEvents;
 import ladysnake.requiem.core.entity.SoulHolderComponent;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.client.item.TooltipConfig;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
@@ -57,14 +61,30 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public class FilledSoulVesselItem extends Item {
     public static final String SOUL_FRAGMENT_NBT = "requiem:soul_fragment";
 
     public static ItemStack forEntityType(EntityType<?> type) {
         ItemStack result = new ItemStack(RequiemItems.FILLED_SOUL_VESSEL);
-        result.getOrCreateSubNbt(SOUL_FRAGMENT_NBT).putString("type", EntityType.getId(type).toString());
+        applySoulFragmentData(result, fragmentData -> fragmentData.putString("type", EntityType.getId(type).toString()));
         return result;
+    }
+
+    public static Optional<NbtCompound> getSoulFragmentData(ItemStack stack) {
+        return Optional.ofNullable(stack.get(DataComponentTypes.CUSTOM_DATA))
+            .map(NbtComponent::copy)
+            .filter(customData -> customData.contains(SOUL_FRAGMENT_NBT, NbtElement.COMPOUND_TYPE))
+            .map(customData -> customData.getCompound(SOUL_FRAGMENT_NBT));
+    }
+
+    public static void applySoulFragmentData(ItemStack stack, Consumer<NbtCompound> mutator) {
+        stack.apply(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT, component -> component.apply(customData -> {
+            NbtCompound fragmentData = customData.getCompound(SOUL_FRAGMENT_NBT);
+            mutator.accept(fragmentData);
+            customData.put(SOUL_FRAGMENT_NBT, fragmentData);
+        }));
     }
 
     private final EmptySoulVesselItem emptySoulVessel;
@@ -83,8 +103,8 @@ public class FilledSoulVesselItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        Optional.ofNullable(stack.getSubNbt(SOUL_FRAGMENT_NBT))
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipConfig config) {
+        getSoulFragmentData(stack)
             .flatMap(fragmentData -> EntityType.get(fragmentData.getString("type")))
             .ifPresent(contained -> tooltip.add(Text.translatable("requiem:tooltip.filled_vessel", contained.getName()).formatted(Formatting.GRAY)));
     }
@@ -93,7 +113,7 @@ public class FilledSoulVesselItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
         if (!world.isClient()) {
-            releaseSoul(user, Optional.ofNullable(stack.getSubNbt(FilledSoulVesselItem.SOUL_FRAGMENT_NBT))
+            releaseSoul(user, getSoulFragmentData(stack)
                 .filter(data -> data.containsUuid("uuid"))
                 .map(data -> data.getUuid("uuid"))
                 .orElse(null));

@@ -78,7 +78,7 @@ public class FreeFromMortailCoilGoal extends MorticianSpellGoal {
             ServerPlayerEntity soul = PenanceComponent.KEY.get(player).maxOutPenance(penanceAmplifier);
             ServerPlayerEntity affected = soul != null ? soul : player;
             affected.takeKnockback(1, MathHelper.sin(this.mortician.getYaw() * (float) Math.PI / 180), -MathHelper.cos(this.mortician.getYaw() * (float) Math.PI / 180));
-            affected.networkHandler.sendPacket(new EntityVelocityUpdateS2CPacket(affected));
+            affected.networkHandler.send(new EntityVelocityUpdateS2CPacket(affected));
         }
     }
 

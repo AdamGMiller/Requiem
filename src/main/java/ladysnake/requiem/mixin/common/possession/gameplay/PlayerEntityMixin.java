@@ -35,7 +35,10 @@
 package ladysnake.requiem.mixin.common.possession.gameplay;
 
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
+import ladysnake.requiem.common.VanillaRequiemPlugin;
 import ladysnake.requiem.common.tag.RequiemEntityTypeTags;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -59,7 +62,11 @@ public abstract class PlayerEntityMixin extends LivingEntity {
         if (cir.getReturnValue().isEmpty()) {
             MobEntity host = PossessionComponent.getHost(this);
             if (host != null && host.getType().isIn(RequiemEntityTypeTags.ARROW_GENERATORS)) {
-                weapon.getOrCreateNbt().putBoolean("requiem:infinity_shot", true);
+                weapon.apply(
+                    DataComponentTypes.CUSTOM_DATA,
+                    NbtComponent.DEFAULT,
+                    customData -> customData.apply(nbt -> nbt.putBoolean(VanillaRequiemPlugin.INFINITY_SHOT_TAG, true))
+                );
                 cir.setReturnValue(new ItemStack(Items.ARROW));
             }
         }

@@ -34,79 +34,46 @@
  */
 package ladysnake.requiem.common.advancement.criterion;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import net.minecraft.advancement.criterion.AbstractCriterion;
-import net.minecraft.advancement.criterion.AbstractCriterionConditions;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.advancement.criterion.AbstractCriterionTrigger;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.loot.context.LootContext;
-import net.minecraft.loot.context.LootContextTypes;
-import net.minecraft.predicate.entity.AdvancementEntityPredicateDeserializer;
-import net.minecraft.predicate.entity.AdvancementEntityPredicateSerializer;
+import net.minecraft.predicate.ContextAwarePredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.unmapped.C_ctsfmifk;
-import net.minecraft.util.Identifier;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class TransformedPossessedCriterion extends AbstractCriterion<TransformedPossessedCriterion.Conditions> {
-    private final Identifier id;
-
-    public TransformedPossessedCriterion(Identifier id) {
-        this.id = id;
-    }
-
+public class TransformedPossessedCriterion extends AbstractCriterionTrigger<TransformedPossessedCriterion.Conditions> {
     @Override
-    protected Conditions conditionsFromJson(JsonObject obj, C_ctsfmifk playerPredicate, AdvancementEntityPredicateDeserializer predicateDeserializer) {
-        C_ctsfmifk before = EntityPredicate.method_51705(obj, "before", predicateDeserializer);
-        C_ctsfmifk after = EntityPredicate.method_51705(obj, "after", predicateDeserializer);
-
-        return new Conditions(
-            this.id,
-            playerPredicate,
-            before,
-            after,
-            Optional.ofNullable(obj.get("cure")).map(JsonElement::getAsBoolean).orElse(null)
-        );
+    public Codec<Conditions> getCodec() {
+        return Conditions.CODEC;
     }
 
     public void handle(ServerPlayerEntity player, LivingEntity before, LivingEntity after, boolean cure) {
         this.trigger(player, (conditions) -> conditions.test(player, before, after, cure));
     }
 
-    @Override
-    public Identifier getId() {
-        return this.id;
-    }
-
-
-    public static class Conditions extends AbstractCriterionConditions {
-        private final C_ctsfmifk before;
-        private final C_ctsfmifk after;
-        private final @Nullable Boolean cure;
-
-        public Conditions(Identifier id, C_ctsfmifk player, C_ctsfmifk before, C_ctsfmifk after, @Nullable Boolean cure) {
-            super(id, player);
-            this.before = before;
-            this.after = after;
-            this.cure = cure;
-        }
+    public record Conditions(
+        Optional<ContextAwarePredicate> player,
+        Optional<ContextAwarePredicate> before,
+        Optional<ContextAwarePredicate> after,
+        Optional<Boolean> cure
+    ) implements AbstractCriterionTrigger.Conditions {
+        public static final Codec<Conditions> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(Conditions::player),
+            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("before").forGetter(Conditions::before),
+            EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("after").forGetter(Conditions::after),
+            Codec.BOOL.optionalFieldOf("cure").forGetter(Conditions::cure)
+        ).apply(instance, Conditions::new));
 
         public boolean test(ServerPlayerEntity player, LivingEntity before, LivingEntity after, boolean cure) {
             LootContext beforeCtx = EntityPredicate.createAdvancementEntityLootContext(player, before);
             LootContext afterCtx = EntityPredicate.createAdvancementEntityLootContext(player, after);
-            return this.before.method_27806(beforeCtx) && this.after.method_27806(afterCtx) && (this.cure == null || this.cure == cure);
-        }
-
-        @Override
-        public JsonObject toJson(AdvancementEntityPredicateSerializer predicateSerializer) {
-            JsonObject jsonObject = super.toJson(predicateSerializer);
-            jsonObject.add("before", this.before.method_27804(predicateSerializer));
-            jsonObject.add("after", this.after.method_27804(predicateSerializer));
-            jsonObject.addProperty("cure", this.cure);  // Takes nullable values too
-            return jsonObject;
+            return (this.before.isEmpty() || this.before.get().test(beforeCtx))
+                && (this.after.isEmpty() || this.after.get().test(afterCtx))
+                && (this.cure.isEmpty() || this.cure.get() == cure);
         }
     }
 }

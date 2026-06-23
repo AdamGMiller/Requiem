@@ -42,8 +42,10 @@ import baritone.api.fakeplayer.FakeServerPlayerEntity;
 import com.demonwav.mcdev.annotations.CheckEnv;
 import com.demonwav.mcdev.annotations.Env;
 import com.google.common.collect.ImmutableList;
+import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
 import com.mojang.serialization.Dynamic;
-import io.github.ladysnake.impersonate.Impersonator;
+import org.ladysnake.impersonate.Impersonator;
 import ladysnake.requiem.common.entity.ai.ShellPathfindingProcess;
 import ladysnake.requiem.common.entity.ai.brain.PandemoniumMemoryModules;
 import ladysnake.requiem.common.entity.ai.brain.PandemoniumSensorTypes;
@@ -57,12 +59,12 @@ import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.ai.brain.sensor.Sensor;
 import net.minecraft.entity.ai.brain.sensor.SensorType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -76,6 +78,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.apiguardian.api.API.Status.MAINTAINED;
 
@@ -203,7 +206,7 @@ public class PlayerShellEntity extends FakeServerPlayerEntity {
         ItemStack stack = player.getStackInHand(hand);
         if (stack.getItem() != Items.NAME_TAG) {
             if (!this.getWorld().isClient && !player.isSpectator()) {
-                EquipmentSlot slot = MobEntity.getPreferredEquipmentSlot(stack);
+                EquipmentSlot slot = this.getPreferredEquipmentSlot(stack);
                 if (stack.isEmpty()) {
                     EquipmentSlot clickedSlot = this.getClickedSlot(vec);
                     if (this.hasStackEquipped(clickedSlot)) {
@@ -275,10 +278,35 @@ public class PlayerShellEntity extends FakeServerPlayerEntity {
         super.readCustomDataFromNbt(tag);
 
         if (tag.contains("PlayerProfile")) {    // port from previous versions
-            this.setDisplayProfile(NbtHelper.toGameProfile(tag.getCompound("PlayerProfile")));
+            this.setDisplayProfile(toGameProfile(tag.getCompound("PlayerProfile")));
         }
 
         this.getDataTracker().set(PlayerEntity.PLAYER_MODEL_PARTS, tag.getByte("PlayerModelParts"));
+    }
+
+    private static GameProfile toGameProfile(NbtCompound tag) {
+        String name = tag.contains("Name", NbtElement.STRING_TYPE) ? tag.getString("Name") : null;
+        UUID uuid = tag.containsUuid("Id") ? tag.getUuid("Id") : null;
+        GameProfile profile = new GameProfile(uuid, name);
+
+        if (tag.contains("Properties", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound properties = tag.getCompound("Properties");
+            for (String key : properties.getKeys()) {
+                NbtList values = properties.getList(key, NbtElement.COMPOUND_TYPE);
+                for (int i = 0; i < values.size(); i++) {
+                    NbtCompound property = values.getCompound(i);
+                    if (!property.contains("Value", NbtElement.STRING_TYPE)) continue;
+                    String value = property.getString("Value");
+                    if (property.contains("Signature", NbtElement.STRING_TYPE)) {
+                        profile.getProperties().put(key, new Property(key, value, property.getString("Signature")));
+                    } else {
+                        profile.getProperties().put(key, new Property(key, value));
+                    }
+                }
+            }
+        }
+
+        return profile;
     }
 
     @Override

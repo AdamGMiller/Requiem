@@ -84,7 +84,7 @@ public class WillOWispModel extends Model {
     }
 
     @Override
-    public void render(MatrixStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        skull.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void method_2828(MatrixStack matrixStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
+        skull.method_22699(matrixStack, buffer, packedLight, packedOverlay, color);
     }
 }

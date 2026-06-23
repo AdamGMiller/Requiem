@@ -36,6 +36,7 @@ package ladysnake.requiem.common.possession.item;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.util.MoreCodecs;
@@ -60,8 +61,8 @@ public record HealingItemOverride(
 ) implements PossessionItemOverride, InstancedItemOverride {
     public static final Identifier ID = Requiem.id("healing");
 
-    public static Codec<HealingItemOverride> codec(Codec<JsonElement> jsonCodec) {
-        return RecordCodecBuilder.create(instance -> instance.group(
+    public static MapCodec<HealingItemOverride> codec(Codec<JsonElement> jsonCodec) {
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(
             LazyItemPredicate.codec(jsonCodec).fieldOf("item").forGetter(HealingItemOverride::item),
             Codec.INT.optionalFieldOf("use_time", 0).forGetter(HealingItemOverride::useTime),
             Codec.INT.optionalFieldOf("cooldown", 0).forGetter(HealingItemOverride::cooldown),
@@ -71,7 +72,6 @@ public record HealingItemOverride(
 
     @Override
     public void initNow() {
-        this.item.initNow();
     }
 
     @Override

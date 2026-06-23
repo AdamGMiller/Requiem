@@ -39,7 +39,7 @@ import org.ladysnake.cca.api.v3.component.ComponentKey;
 import ladysnake.requiem.Requiem;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.Util;
+import net.minecraft.registry.HolderLookup;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -68,7 +68,7 @@ public class ComponentDataHolder<C extends Component> implements Component {
     private Optional<NbtCompound> writePlayerDataToNbt(PlayerEntity player) {
         try {
             NbtCompound originData = new NbtCompound();
-            this.dataKey.get(player).writeToNbt(originData);
+            this.dataKey.get(player).writeToNbt(originData, player.getRegistryManager());
             return Optional.of(originData);
         } catch (RuntimeException e) {
             Requiem.LOGGER.error("[Requiem] Failed to serialize data from " + this.dataKey.getId(), e);
@@ -84,19 +84,21 @@ public class ComponentDataHolder<C extends Component> implements Component {
     }
 
     private void readPlayerDataFromNbt(PlayerEntity player, NbtCompound data) {
+        HolderLookup.Provider registries = player.getRegistryManager();
         C component = this.dataKey.get(player);
-        NbtCompound backup = Util.make(new NbtCompound(), component::writeToNbt);
+        NbtCompound backup = new NbtCompound();
+        component.writeToNbt(backup, registries);
         try {
-            component.readFromNbt(data);
+            component.readFromNbt(data, registries);
         } catch (RuntimeException e) {
             Requiem.LOGGER.error("[Requiem] Failed to deserialize data from " + this.dataKey.getId(), e);
-            component.readFromNbt(backup);
+            component.readFromNbt(backup, registries);
         }
         this.dataKey.sync(player);
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registries) {
         if (tag.contains("originData")) {
             this.data = tag.getCompound("originData");
         } else if (tag.contains("componentData")) {
@@ -105,7 +107,7 @@ public class ComponentDataHolder<C extends Component> implements Component {
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registries) {
         if (this.data != null) {
             tag.put("componentData", this.data);
         }

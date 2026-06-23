@@ -85,7 +85,7 @@ public abstract class AbstractInventoryScreenMixin<T extends ScreenHandler> exte
 
     @ModifyArg(method = "drawStatusEffectBackgrounds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;drawTexture(Lnet/minecraft/util/Identifier;IIIIII)V"))
     private Identifier customizeDrawnBackground(Identifier texture, @Local StatusEffectInstance statusEffectInstance){
-        if (SoulbindingRegistry.instance().isSoulbound(statusEffectInstance.getEffectType())) {
+        if (SoulbindingRegistry.instance().isSoulbound(statusEffectInstance.getEffectType().value())) {
             assert client != null;
             //boundSpecialBackground = true;
             return RequiemClient.SOULBOUND_BACKGROUND;

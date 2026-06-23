@@ -42,8 +42,7 @@
       "client_init": "ladysnake.requiem.client.RequiemClient::onInitializeClient",
       "requiem:plugin": "ladysnake.requiem.common.VanillaRequiemPlugin",
       "cardinal-components": "ladysnake.requiem.common.RequiemComponents",
-      "cardinal-components-entity": "ladysnake.requiem.compat.RequiemCompatibilityManager::registerEntityComponentFactories",
-      "modmenu": "ladysnake.requiem.compat.ModMenuCompat"
+      "cardinal-components-entity": "ladysnake.requiem.compat.RequiemCompatibilityManager::registerEntityComponentFactories"
     },
 
     "depends": [

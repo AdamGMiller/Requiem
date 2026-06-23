@@ -37,7 +37,7 @@ package ladysnake.requiem.common.loot;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.common.enchantment.RequiemEnchantments;
 import ladysnake.requiem.mixin.common.access.LootContextTypesAccessor;
-import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.item.EnchantedBookItem;
 import net.minecraft.item.ItemStack;
@@ -62,10 +62,10 @@ public final class RequiemLootTables {
         "requiem:possession",
         builder -> builder.require(LootContextParameters.THIS_ENTITY).require(LootContextParameters.ORIGIN)
     );
-    public static final LootConditionType BOUND_SHELL_CONDITION = new LootConditionType(new BoundShellLootCondition.Serializer());
-    public static final LootConditionType HOST_CONDITION = new LootConditionType(new HostLootCondition.Serializer(HostLootCondition.CheckedEntity.HOST));
-    public static final LootConditionType POSSESSOR_CONDITION = new LootConditionType(new HostLootCondition.Serializer(HostLootCondition.CheckedEntity.POSSESSOR));
-    public static final LootConditionType RIFT_MORTICIAN_CONDITION = new LootConditionType(new RiftMorticianLootCondition.Serializer());
+    public static final LootConditionType BOUND_SHELL_CONDITION = new LootConditionType(BoundShellLootCondition.CODEC);
+    public static final LootConditionType HOST_CONDITION = new LootConditionType(HostLootCondition.HOST_CODEC);
+    public static final LootConditionType POSSESSOR_CONDITION = new LootConditionType(HostLootCondition.POSSESSOR_CODEC);
+    public static final LootConditionType RIFT_MORTICIAN_CONDITION = new LootConditionType(RiftMorticianLootCondition.CODEC);
 
     private static final Pattern NETHER_CHEST = Pattern.compile("chests/.*nether.*");
     /** The chance that a nether chest gets a Humanity enchanted book */
@@ -79,9 +79,10 @@ public final class RequiemLootTables {
         Registry.register(Registries.LOOT_CONDITION_TYPE, Requiem.id("host"), HOST_CONDITION);
         Registry.register(Registries.LOOT_CONDITION_TYPE, Requiem.id("possessor"), POSSESSOR_CONDITION);
 
-        LootTableEvents.MODIFY.register((resourceManager, lootManager, identifier, fabricLootSupplierBuilder, lootTableSetter) -> {
+        LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
+            var identifier = key.getValue();
             if (NETHER_CHEST.matcher(identifier.getPath()).matches()) {
-                fabricLootSupplierBuilder.pool(new LootPool.Builder()
+                tableBuilder.pool(new LootPool.Builder()
                     .rolls(ConstantLootNumberProvider.create(1))
                     .with(ItemEntry.builder(Items.BOOK).apply(() -> new LootFunction() {
                         @Override
@@ -92,12 +93,14 @@ public final class RequiemLootTables {
                         @Override
                         public ItemStack apply(ItemStack itemStack, LootContext lootContext) {
                             boolean betterHumanity = lootContext.getRandom().nextFloat() * (1 + lootContext.getLuck()) > BASIC_HUMANITY_CHANCE;
-                            EnchantmentLevelEntry enchantment = new EnchantmentLevelEntry(RequiemEnchantments.HUMANITY, betterHumanity ? 2 : 1);
+                            EnchantmentLevelEntry enchantment = new EnchantmentLevelEntry(
+                                RequiemEnchantments.getHumanityEntry(lootContext.getWorld().getRegistryManager()),
+                                betterHumanity ? 2 : 1
+                            );
                             return EnchantedBookItem.forEnchantment(enchantment);
                         }
-                    }).build())
-                    .conditionally(RandomChanceLootCondition.builder(HUMANITY_CHANCE).build())
-                    .build()
+                    }))
+                    .conditionally(RandomChanceLootCondition.method_932(HUMANITY_CHANCE))
                 );
             }
         });

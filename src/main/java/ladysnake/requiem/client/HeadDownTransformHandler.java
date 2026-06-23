@@ -61,8 +61,8 @@ public class HeadDownTransformHandler implements ApplyCameraTransformsCallback {
             if (focusedEntity != null && focusedEntity.asComponentProvider().getComponentContainer() != null) {
                 Entity possessed = PossessionComponent.getHost(focusedEntity);
                 if (isUpsideDown(possessed)) {
-                    matrices.multiply(QUATERNION_180_X);
-                    matrices.multiply(QUATERNION_180_Y);
+                    matrices.rotateAround(QUATERNION_180_X, 0, 0, 0);
+                    matrices.rotateAround(QUATERNION_180_Y, 0, 0, 0);
                 }
             }
         }

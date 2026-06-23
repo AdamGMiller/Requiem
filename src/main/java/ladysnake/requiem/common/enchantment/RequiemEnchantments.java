@@ -36,19 +36,20 @@ package ladysnake.requiem.common.enchantment;
 
 import ladysnake.requiem.Requiem;
 import net.minecraft.enchantment.Enchantment;
-import net.minecraft.enchantment.EnchantmentTarget;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
+import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.registry.Holder;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 
 public class RequiemEnchantments {
     public static final Identifier HUMANITY_ID = Requiem.id("humanity");
-    public static final Enchantment HUMANITY = new HumanityEnchantment(
-        Enchantment.Rarity.RARE, EnchantmentTarget.WEAPON, new EquipmentSlot[]{EquipmentSlot.MAINHAND}
-    );
+    public static final RegistryKey<Enchantment> HUMANITY = RegistryKey.of(RegistryKeys.ENCHANTMENT, HUMANITY_ID);
 
     public static void init() {
-        Registry.register(Registries.ENCHANTMENT, HUMANITY_ID, HUMANITY);
+    }
+
+    public static Holder<Enchantment> getHumanityEntry(DynamicRegistryManager registryManager) {
+        return registryManager.getLookupOrThrow(RegistryKeys.ENCHANTMENT).getHolderOrThrow(HUMANITY);
     }
 }

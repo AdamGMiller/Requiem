@@ -42,11 +42,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 import java.util.List;
 
 public class RiftWitnessedToast implements Toast {
+    private static final Identifier TEXTURE = Identifier.ofDefault("toast/system");
     private static final MutableText RIFT_WITNESSED_TEXT = Text.translatable("requiem:toast.rift_witnessed");
     private static final ItemStack RIFT_BLOCK = new ItemStack(RequiemBlocks.RIFT_RUNE);
     private final Text riftName;
@@ -57,7 +59,7 @@ public class RiftWitnessedToast implements Toast {
 
     @Override
     public Visibility draw(GuiGraphics graphics, ToastManager manager, long startTime) {
-        graphics.drawTexture(TEXTURE, 0, 0, 0, 0, this.getWidth(), this.getHeight());
+        graphics.drawGuiTexture(TEXTURE, 0, 0, this.getWidth(), this.getHeight());
         List<OrderedText> lines = manager.getGame().textRenderer.wrapLines(this.riftName, 125);
         int headerColor = 0xff88ff;
         switch (lines.size()) {

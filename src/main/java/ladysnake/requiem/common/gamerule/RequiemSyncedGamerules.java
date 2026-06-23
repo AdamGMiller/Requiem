@@ -39,7 +39,7 @@ import org.ladysnake.cca.api.v3.component.ComponentRegistry;
 import org.ladysnake.cca.api.v3.component.TransientComponent;
 import org.ladysnake.cca.api.v3.component.sync.AutoSyncedComponent;
 import ladysnake.requiem.Requiem;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.world.World;
@@ -61,7 +61,7 @@ public class RequiemSyncedGamerules implements AutoSyncedComponent, TransientCom
     }
 
     public boolean shouldShowPossessorNametag() {
-        return server == null ? showPossessorNametag : server.getGameRules().getBoolean(RequiemGamerules.SHOW_POSSESSOR_NAMETAG);
+        return server == null ? showPossessorNametag : server.getGameRules().getBooleanValue(RequiemGamerules.SHOW_POSSESSOR_NAMETAG);
     }
 
     public StartingRemnantType getStartingRemnantType() {
@@ -69,13 +69,13 @@ public class RequiemSyncedGamerules implements AutoSyncedComponent, TransientCom
     }
 
     @Override
-    public void writeSyncPacket(PacketByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
         buf.writeBoolean(this.shouldShowPossessorNametag());
         buf.writeEnumConstant(this.getStartingRemnantType());
     }
 
     @Override
-    public void applySyncPacket(PacketByteBuf buf) {
+    public void applySyncPacket(RegistryByteBuf buf) {
         this.showPossessorNametag = buf.readBoolean();
         this.startingRemnantType = buf.readEnumConstant(StartingRemnantType.class);
     }

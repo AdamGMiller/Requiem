@@ -51,7 +51,8 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
 
@@ -153,7 +154,7 @@ public final class RemnantComponentImpl implements RemnantComponent {
 
     @Override
     public boolean canCurePossessed(LivingEntity body) {
-        return !this.player.getWorld().getGameRules().getBoolean(RequiemGamerules.NO_CURE) && this.state.canCurePossessed(body);
+        return !this.player.getWorld().getGameRules().getBooleanValue(RequiemGamerules.NO_CURE) && this.state.canCurePossessed(body);
     }
 
     @Override
@@ -224,13 +225,13 @@ public final class RemnantComponentImpl implements RemnantComponent {
     }
 
     @Override
-    public void writeSyncPacket(PacketByteBuf buf, ServerPlayerEntity recipient) {
+    public void writeSyncPacket(RegistryByteBuf buf, ServerPlayerEntity recipient) {
         buf.writeVarInt(RemnantTypes.getRawId(this.remnantType));
         buf.writeBoolean(this.isVagrant());
     }
 
     @Override
-    public void applySyncPacket(PacketByteBuf buf) {
+    public void applySyncPacket(RegistryByteBuf buf) {
         int remnantId = buf.readVarInt();
         boolean soul = buf.readBoolean();
 
@@ -239,14 +240,14 @@ public final class RemnantComponentImpl implements RemnantComponent {
     }
 
     @Override
-    public void readFromNbt(NbtCompound compoundTag) {
-        RemnantType remnantType = RemnantTypes.get(Identifier.of(compoundTag.getString("id")));
+    public void readFromNbt(NbtCompound compoundTag, HolderLookup.Provider registryLookup) {
+        RemnantType remnantType = RemnantTypes.get(Identifier.tryParse(compoundTag.getString("id")));
         this.become(remnantType);
         this.setVagrant(compoundTag.getBoolean(ETHEREAL_TAG));
     }
 
     @Override
-    public void writeToNbt(NbtCompound compoundTag) {
+    public void writeToNbt(NbtCompound compoundTag, HolderLookup.Provider registryLookup) {
         compoundTag.putString("id", RemnantTypes.getId(this.remnantType).toString());
         compoundTag.putBoolean(ETHEREAL_TAG, this.isVagrant());
     }

@@ -37,18 +37,19 @@ package ladysnake.requiem.client;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.BufferRenderer;
 import com.mojang.blaze3d.vertex.Tessellator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormats;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
-import ladysnake.satin.api.event.ShaderEffectRenderCallback;
-import ladysnake.satin.api.managed.ManagedCoreShader;
-import ladysnake.satin.api.managed.ManagedFramebuffer;
-import ladysnake.satin.api.managed.ManagedShaderEffect;
-import ladysnake.satin.api.managed.ShaderEffectManager;
-import ladysnake.satin.api.managed.uniform.Uniform1f;
-import ladysnake.satin.api.managed.uniform.Uniform3f;
+import org.ladysnake.satin.api.event.ShaderEffectRenderCallback;
+import org.ladysnake.satin.api.managed.ManagedCoreShader;
+import org.ladysnake.satin.api.managed.ManagedFramebuffer;
+import org.ladysnake.satin.api.managed.ManagedShaderEffect;
+import org.ladysnake.satin.api.managed.ShaderEffectManager;
+import org.ladysnake.satin.api.managed.uniform.Uniform1f;
+import org.ladysnake.satin.api.managed.uniform.Uniform3f;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.GameRenderer;
@@ -69,7 +70,7 @@ public final class RequiemFx implements ShaderEffectRenderCallback, ClientTickEv
 
     public static final Identifier SPECTRE_SHADER_ID = Requiem.id("shaders/post/spectre.json");
     public static final Identifier ZOOM_SHADER_ID = Requiem.id("shaders/post/zoom.json");
-    private static final Identifier PENANCE_OVERLAY = Identifier.of("textures/misc/nausea.png");
+    private static final Identifier PENANCE_OVERLAY = Identifier.ofDefault("textures/misc/nausea.png");
 
     private static final float[] ETHEREAL_COLOR = {0.0f, 0.7f, 1.0f};
 
@@ -235,13 +236,12 @@ public final class RequiemFx implements ShaderEffectRenderCallback, ClientTickEv
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderTexture(0, PENANCE_OVERLAY);
         Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBufferBuilder();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(left, top + effectHeight, -90.0).uv(0.0F, 1.0F).next();
-        bufferBuilder.vertex(left + effectWidth, top + effectHeight, -90.0).uv(1.0F, 1.0F).next();
-        bufferBuilder.vertex(left + effectWidth, top, -90.0).uv(1.0F, 0.0F).next();
-        bufferBuilder.vertex(left, top, -90.0).uv(0.0F, 0.0F).next();
-        tessellator.draw();
+        BufferBuilder bufferBuilder = tessellator.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.xyz((float) left, (float) (top + effectHeight), -90.0F).uv0(0.0F, 1.0F);
+        bufferBuilder.xyz((float) (left + effectWidth), (float) (top + effectHeight), -90.0F).uv0(1.0F, 1.0F);
+        bufferBuilder.xyz((float) (left + effectWidth), (float) top, -90.0F).uv0(1.0F, 0.0F);
+        bufferBuilder.xyz((float) left, (float) top, -90.0F).uv0(0.0F, 0.0F);
+        BufferRenderer.drawWithShader(bufferBuilder.end());
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();

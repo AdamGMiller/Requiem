@@ -38,7 +38,6 @@ import com.mojang.datafixers.util.Function3;
 import net.minecraft.block.dispenser.DispenserBlock;
 import net.minecraft.block.dispenser.FallibleItemDispenserBehavior;
 import net.minecraft.block.dispenser.ItemDispenserBehavior;
-import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.BlockPointer;
@@ -58,7 +57,7 @@ public class VesselItemDispenserBehavior extends FallibleItemDispenserBehavior {
         if (inputStack.isEmpty()) {
             return outputStack.copy();
         } else {
-            if (pointer.<DispenserBlockEntity>getBlockEntity().addToFirstFreeSlot(outputStack.copy()) < 0) {
+            if (!pointer.blockEntity().tryInsert(outputStack.copy()).isEmpty()) {
                 fallbackBehavior.dispense(pointer, outputStack.copy());
             }
 
@@ -69,8 +68,8 @@ public class VesselItemDispenserBehavior extends FallibleItemDispenserBehavior {
     @Override
     public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
         this.setSuccess(false);
-        BlockPos targetPos = pointer.getPos().offset(pointer.getBlockState().get(DispenserBlock.FACING));
-        TypedActionResult<ItemStack> result = action.apply(pointer.getWorld(), targetPos, stack);
+        BlockPos targetPos = pointer.pos().offset(pointer.state().get(DispenserBlock.FACING));
+        TypedActionResult<ItemStack> result = action.apply(pointer.world(), targetPos, stack);
         if (result.getResult().isAccepted()) {
             this.setSuccess(true);
             return this.tryPutStack(pointer, stack, result.getValue());

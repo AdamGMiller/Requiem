@@ -40,6 +40,8 @@ import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import ladysnake.requiem.common.VanillaRequiemPlugin;
 import ladysnake.requiem.mixin.common.access.ArrowShooter;
 import ladysnake.requiem.mixin.common.access.ProjectileEntityAccessor;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.AbstractSkeletonEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -61,12 +63,27 @@ public abstract class BowItemMixin extends RangedWeaponItem {
         super(settings);
     }
 
+    private static boolean requiem$consumeInfinityShot(ItemStack item) {
+        NbtComponent customData = item.get(DataComponentTypes.CUSTOM_DATA);
+        if (customData != null && customData.containsKey(VanillaRequiemPlugin.INFINITY_SHOT_TAG)) {
+            NbtCompound nbt = customData.copy();
+            if (nbt.getBoolean(VanillaRequiemPlugin.INFINITY_SHOT_TAG)) {
+                nbt.remove(VanillaRequiemPlugin.INFINITY_SHOT_TAG);
+                if (nbt.isEmpty()) {
+                    item.remove(DataComponentTypes.CUSTOM_DATA);
+                } else {
+                    item.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
     @ModifyVariable(method = "onStoppedUsing", ordinal = 0, at = @At("STORE"))
     private boolean giveSkeletonInfinity(boolean infinity, ItemStack item, World world, LivingEntity user, int charge) {
         MobEntity possessed = PossessionComponent.getHost(user);
-        NbtCompound tag = item.getNbt();
-        if (tag != null && tag.getBoolean(VanillaRequiemPlugin.INFINITY_SHOT_TAG)) {
-            tag.remove(VanillaRequiemPlugin.INFINITY_SHOT_TAG);
+        if (requiem$consumeInfinityShot(item)) {
             return true;
         } else if (possessed instanceof AbstractSkeletonEntity) {
             return infinity || world.getRandom().nextFloat() < 0.8f;
@@ -78,7 +95,7 @@ public abstract class BowItemMixin extends RangedWeaponItem {
     private PersistentProjectileEntity useSkeletonArrow(ArrowItem instance, World world, ItemStack stack, LivingEntity shooter, Operation<PersistentProjectileEntity> original) {
         LivingEntity possessed = PossessionComponent.getHost(shooter);
         if (possessed instanceof ArrowShooter) {
-            return ((ArrowShooter)possessed).requiem$invokeCreateArrow(((ProjectileEntityAccessor)original.call(instance, world, stack, shooter)).requiem$invokeAsItemStack(), 1f);
+            return ((ArrowShooter)possessed).requiem$invokeCreateArrow(((ProjectileEntityAccessor)original.call(instance, world, stack, shooter)).requiem$invokeAsItemStack(), 1f, stack);
         }
         return original.call(instance, world, stack, shooter);
     }

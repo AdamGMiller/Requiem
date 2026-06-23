@@ -49,6 +49,8 @@ import ladysnake.requiem.common.tag.RequiemEntityTypeTags;
 import ladysnake.requiem.core.entity.SoulHolderComponent;
 import ladysnake.requiem.core.record.EntityPositionClerk;
 import net.minecraft.block.Block;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
@@ -60,6 +62,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.registry.Holder;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -90,6 +95,21 @@ public class EmptySoulVesselItem extends Item {
 
     public EmptySoulVesselItem(Settings settings) {
         super(settings);
+    }
+
+    private static Optional<NbtCompound> getSubNbt(ItemStack stack, String key) {
+        return Optional.ofNullable(stack.get(DataComponentTypes.CUSTOM_DATA))
+            .map(NbtComponent::copy)
+            .filter(customData -> customData.contains(key, NbtElement.COMPOUND_TYPE))
+            .map(customData -> customData.getCompound(key));
+    }
+
+    private static void putSubNbt(ItemStack stack, String key, NbtCompound subNbt) {
+        stack.apply(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT, component -> component.apply(customData -> customData.put(key, subNbt.shallowCopy())));
+    }
+
+    private static void removeSubNbt(ItemStack stack, String key) {
+        stack.apply(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT, component -> component.apply(customData -> customData.remove(key)));
     }
 
     @Override
@@ -137,11 +157,12 @@ public class EmptySoulVesselItem extends Item {
     public ActionResult useOnEntity(ItemStack stack, PlayerEntity user, LivingEntity entity, Hand hand) {
         Optional<SoulCaptureEvents.CaptureType> captureType = checkCapturePreconditions(user, entity);
         if (captureType.isPresent()) {
-            NbtCompound activeData = stack.getOrCreateSubNbt(ACTIVE_DATA_TAG);
+            NbtCompound activeData = new NbtCompound();
             activeData.putInt("use_time", computeCaptureTime(entity, user, captureType.get()));
             activeData.putUuid("target", entity.getUuid());
+            putSubNbt(stack, ACTIVE_DATA_TAG, activeData);
             // will be a copy in creative mode, so need to copy changes too
-            user.getStackInHand(hand).getOrCreateSubNbt(ACTIVE_DATA_TAG).copyFrom(activeData);
+            putSubNbt(user.getStackInHand(hand), ACTIVE_DATA_TAG, activeData);
             user.setCurrentHand(hand);
             return ActionResult.CONSUME;
         }
@@ -179,10 +200,11 @@ public class EmptySoulVesselItem extends Item {
     @Override
     public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
         if (!(world instanceof ServerWorld serverWorld)) return stack;
-        NbtCompound activeData = stack.getSubNbt(ACTIVE_DATA_TAG);
-        if (activeData == null) return stack;
+        Optional<NbtCompound> activeDataOptional = getSubNbt(stack, ACTIVE_DATA_TAG);
+        if (activeDataOptional.isEmpty()) return stack;
 
-        stack.removeSubNbt(ACTIVE_DATA_TAG);
+        removeSubNbt(stack, ACTIVE_DATA_TAG);
+        NbtCompound activeData = activeDataOptional.get();
         Entity entity = serverWorld.getEntity(activeData.getUuid("target"));
 
         if (!(entity instanceof LivingEntity target)) return stack;
@@ -199,7 +221,7 @@ public class EmptySoulVesselItem extends Item {
                 case NORMAL -> setupRecord(target).getUuid();
                 case AGGREGATE -> UUID.randomUUID(); // if we are stealing a soul from an aggregate, there is no linked entity
             };
-            result.getOrCreateSubNbt(FilledSoulVesselItem.SOUL_FRAGMENT_NBT).putUuid("uuid", recordUuid);
+            FilledSoulVesselItem.applySoulFragmentData(result, fragmentData -> fragmentData.putUuid("uuid", recordUuid));
             switch (captureType.get()) {
                 case NORMAL -> SoulHolderComponent.get(target).removeSoul();
                 case AGGREGATE -> target.damage(world.getDamageSources().magic(), SOUL_AGGREGATE_STEALING_DAMAGE);
@@ -209,7 +231,7 @@ public class EmptySoulVesselItem extends Item {
             AttritionStatusEffect.apply(remnant, 1, 20 * 60 * 5);
             WandererRemnantState.spawnAttritionParticles(remnant, remnant);
             remnant.incrementStat(Stats.BROKEN.getOrCreateStat(this));
-            remnant.sendToolBreakStatus(user.getActiveHand());
+            remnant.onEquippedItemBroken(this, LivingEntity.getHand(user.getActiveHand()));
             result = new ItemStack(RequiemItems.SHATTERED_SOUL_VESSEL);
         }
 
@@ -221,21 +243,21 @@ public class EmptySoulVesselItem extends Item {
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
-        NbtCompound tag = stack.getSubNbt(ACTIVE_DATA_TAG);
-        return tag == null ? 0 : tag.getInt("use_time");
+    public int getUseTicks(ItemStack stack, LivingEntity user) {
+        return getSubNbt(stack, ACTIVE_DATA_TAG)
+            .map(tag -> tag.getInt("use_time"))
+            .orElse(0);
     }
 
     @Override
     public void usageTick(World world, LivingEntity user, ItemStack stack, int remainingUseTicks) {
         if (world instanceof ServerWorld serverWorld) {
-            NbtCompound useData = stack.getSubNbt(ACTIVE_DATA_TAG);
-            if (useData != null) {
+            getSubNbt(stack, ACTIVE_DATA_TAG).ifPresent(useData -> {
                 Entity target = serverWorld.getEntity(useData.getUuid("target"));
                 if (target instanceof LivingEntity) {
                     playSoulCaptureEffects(user, target);
                 }
-            }
+            });
         }
     }
 
@@ -294,7 +316,7 @@ public class EmptySoulVesselItem extends Item {
         else return Math.sqrt(intrinsicStrength * 0.5);
     }
 
-    private static double getAttributeBaseValue(LivingEntity entity, EntityAttribute attribute) {
+    private static double getAttributeBaseValue(LivingEntity entity, Holder<EntityAttribute> attribute) {
         if (!entity.getAttributes().hasAttribute(attribute)) return 0;
         return entity.getAttributes().getBaseValue(attribute);
     }

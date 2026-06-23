@@ -38,7 +38,7 @@ import com.mojang.authlib.GameProfile;
 import org.ladysnake.cca.api.v3.component.ComponentKey;
 import org.ladysnake.cca.api.v3.entity.RespawnCopyStrategy;
 import org.ladysnake.cca.internal.base.AbstractComponentContainer;
-import io.github.ladysnake.impersonate.Impersonator;
+import org.ladysnake.impersonate.Impersonator;
 import ladysnake.requiem.api.v1.entity.InventoryLimiter;
 import ladysnake.requiem.api.v1.event.requiem.PlayerShellEvents;
 import ladysnake.requiem.api.v1.event.requiem.PossessionEvents;
@@ -51,6 +51,7 @@ import ladysnake.requiem.common.entity.RequiemEntities;
 import ladysnake.requiem.core.RequiemCore;
 import ladysnake.requiem.core.record.EntityPositionClerk;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MovementFlag;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerInventory;
@@ -68,7 +69,6 @@ import net.minecraft.world.World;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 public final class PlayerSplitter {
     public static final Identifier BODY_IMPERSONATION = RequiemCore.id("body_impersonation");
@@ -118,7 +118,7 @@ public final class PlayerSplitter {
         RemnantComponent.get(shell).become(RemnantTypes.MORTAL, true);
         InventoryLimiter.instance().disable(shell);
         for (StatusEffectInstance effect : List.copyOf(shell.getStatusEffects())) {
-            if (SoulbindingRegistry.instance().isSoulbound(effect.getEffectType())) {
+            if (SoulbindingRegistry.instance().isSoulbound(effect.getEffectType().value())) {
                 shell.removeStatusEffect(effect.getEffectType());
             }
         }
@@ -139,7 +139,7 @@ public final class PlayerSplitter {
         EntityPositionClerk.transferRecord(shell, soul);
         PlayerShellEvents.DATA_TRANSFER.invoker().transferData(shell, soul, true);
 
-        soul.networkHandler.sendPacket(new EntityTrackerUpdateS2CPacket(soul.getId(), soul.getDataTracker().serializeData()));
+        soul.networkHandler.send(new EntityTrackerUpdateS2CPacket(soul.getId(), soul.getDataTracker().serializeData()));
 
         shell.remove(Entity.RemovalReason.DISCARDED);
         if (mount != null) soul.startRiding(mount);
@@ -172,8 +172,8 @@ public final class PlayerSplitter {
 
     public static ServerPlayerEntity performRespawn(ServerPlayerEntity player) {
         //Setup location for dummy
-        GameRules.BooleanRule keepInventory = player.getWorld().getGameRules().get(GameRules.KEEP_INVENTORY);
-        boolean keepInv = keepInventory.get();
+        GameRules.BooleanGameRule keepInventory = player.getWorld().getGameRules().get(GameRules.KEEP_INVENTORY);
+        boolean keepInv = keepInventory.getValue();
         RegistryKey<World> dimension = player.getSpawnPointDimension();
         BlockPos blockPos = player.getSpawnPointPosition();
         boolean spawnPointSet = player.isSpawnPointSet();
@@ -181,16 +181,16 @@ public final class PlayerSplitter {
         player.setSpawnPoint(World.OVERWORLD, null, 0, false, false);
 
         try {
-            keepInventory.set(false, player.getServer());
+            keepInventory.setValue(false, player.getServer());
 //            ((SwitchablePlayerEntity) player).cca$markAsSwitchingCharacter();
 
-            ServerPlayerEntity clone = player.getWorld().getServer().getPlayerManager().respawnPlayer(player, false);
+            ServerPlayerEntity clone = player.getWorld().getServer().getPlayerManager().respawnPlayer(player, false, Entity.RemovalReason.DISCARDED);
             clone.setSpawnPoint(dimension, blockPos, angle, spawnPointSet, false);
             player.networkHandler.player = clone;
             return clone;
         } finally {
             player.setSpawnPoint(dimension, blockPos, angle, spawnPointSet, false);
-            keepInventory.set(keepInv, player.getServer());
+            keepInventory.setValue(keepInv, player.getServer());
         }
     }
 
@@ -198,16 +198,19 @@ public final class PlayerSplitter {
         //Player keeps everything that goes through death
         NbtCompound templateNbt = template.writeNbt(new NbtCompound());
         deduplicateVanillaData(templateNbt);
-        deduplicateComponents(templateNbt, template.asComponentProvider().getComponentContainer().keys());
+        deduplicateComponents(templateNbt, template);
         return templateNbt;
     }
 
-    private static void deduplicateComponents(NbtCompound leftoverData, Set<ComponentKey<?>> keys) {
+    private static void deduplicateComponents(NbtCompound leftoverData, Entity template) {
         NbtCompound leftoverComponents = leftoverData.getCompound(AbstractComponentContainer.NBT_KEY);
+        if (!(template instanceof LivingEntity livingTemplate)) {
+            return;
+        }
 
-        for (ComponentKey<?> key : keys) {
+        for (ComponentKey<?> key : template.asComponentProvider().getComponentContainer().keys()) {
             String keyId = key.getId().toString();
-            if (RespawnCopyStrategy.get(key) == RespawnCopyStrategy.ALWAYS_COPY) {
+            if (RespawnCopyStrategy.get(key, livingTemplate.getClass()) == RespawnCopyStrategy.ALWAYS_COPY) {
                 // avoid duplicating soulbound data
                 leftoverComponents.remove(keyId);
             }

@@ -34,7 +34,7 @@
  */
 package ladysnake.requiem.client.particle;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.Buffer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import ladysnake.requiem.client.render.RequiemRenderPhases;
 import net.fabricmc.api.EnvType;
@@ -53,7 +53,7 @@ import net.minecraft.particle.DefaultParticleType;
 public final class GhostParticle extends AbstractSlowingParticle {
     private static boolean renderedGhostParticle;
     private static final VertexConsumerProvider.Immediate ghostVertexConsumers = VertexConsumerProvider.immediate(
-        new BufferBuilder(RequiemRenderPhases.GHOST_PARTICLE_LAYER.getExpectedBufferSize())
+        new Buffer(RequiemRenderPhases.GHOST_PARTICLE_LAYER.getExpectedBufferSize())
     );
 
     public static void draw(float tickDelta) {

@@ -36,12 +36,14 @@ package ladysnake.requiem.common.possession.item;
 
 import com.google.gson.JsonElement;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import ladysnake.requiem.Requiem;
 import ladysnake.requiem.api.v1.possession.item.PossessionItemAction;
 import ladysnake.requiem.common.RequiemRegistries;
 import ladysnake.requiem.core.data.LazyEntityPredicate;
 import ladysnake.requiem.core.data.LazyItemPredicate;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.FoodComponent;
@@ -61,8 +63,8 @@ public record OldPossessionItemOverride(
 ) implements InstancedItemOverride, PossessionItemOverride {
     public static final Identifier ID = Requiem.id("override_v0");
 
-    static Codec<OldPossessionItemOverride> codec(Codec<JsonElement> jsonCodec) {
-        return RecordCodecBuilder.create((instance) -> instance.group(
+    static MapCodec<OldPossessionItemOverride> codec(Codec<JsonElement> jsonCodec) {
+        return RecordCodecBuilder.mapCodec((instance) -> instance.group(
             Requirements.codec(jsonCodec).fieldOf("requirements").forGetter(OldPossessionItemOverride::requirements),
             Codec.INT.optionalFieldOf("use_time", 0).forGetter(OldPossessionItemOverride::useTime),
             Result.CODEC.fieldOf("result").forGetter(OldPossessionItemOverride::result)
@@ -135,15 +137,13 @@ public record OldPossessionItemOverride(
                 return false;
             }
             if (this.canEat.isPresent()) {
-                FoodComponent foodComponent = stack.getItem().getFoodComponent();
+                FoodComponent foodComponent = stack.get(DataComponentTypes.FOOD);
                 return this.canEat.get() == (foodComponent != null && player.canConsume(foodComponent.isAlwaysEdible()));
             }
             return true;
         }
 
         private void initNow() {
-            this.possessed.initNow();
-            this.usedItem.initNow();
         }
 
     }

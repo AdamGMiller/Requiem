@@ -53,6 +53,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.render.entity.model.ModelWithHead;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
+import net.minecraft.client.util.ColorUtil;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.passive.MerchantEntity;
@@ -131,8 +132,13 @@ public class MorticianEntityModel<T extends Entity> extends SinglePartEntityMode
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
-        super.render(matrices, vertices, light, overlay, red, green, blue, alpha * this.baseAlpha);
+    public void method_2828(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        super.method_2828(matrices, vertices, light, overlay, this.multiplyAlpha(color, this.baseAlpha));
+    }
+
+    private int multiplyAlpha(int color, float alphaMultiplier) {
+        int alpha = MathHelper.clamp((int) (ColorUtil.Argb32.getAlpha(color) * alphaMultiplier), 0, 255);
+        return ColorUtil.Argb32.of(alpha, ColorUtil.Argb32.getRed(color), ColorUtil.Argb32.getGreen(color), ColorUtil.Argb32.getBlue(color));
     }
 
     @Override

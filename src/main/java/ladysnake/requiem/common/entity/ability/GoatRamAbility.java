@@ -55,6 +55,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -62,14 +63,13 @@ import net.minecraft.util.math.Vec3d;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import java.util.function.ToIntFunction;
 
 public class GoatRamAbility<O extends PathAwareEntity> extends DirectAbilityBase<O, Entity> {
     private static final long RAM_DURATION = 40;
-    private static final UUID SPEED_MODIFIER_UUID = UUID.fromString("2f3f65e2-a322-4a33-8d04-db7187941025");
+    private static final Identifier SPEED_MODIFIER_ID = Identifier.of("requiem", "ram_speed_bonus");
 
     public static <O extends PathAwareEntity> GoatRamAbility<O> create(O owner) {
         @SuppressWarnings("unchecked") BrainAccessor<O> brain = (BrainAccessor<O>) owner.getBrain();
@@ -161,10 +161,10 @@ public class GoatRamAbility<O extends PathAwareEntity> extends DirectAbilityBase
                 long time = world.getTime();
                 BlockPos startPos = this.owner.getBlockPos();
                 EntityAttributeInstance speedAttribute = Objects.requireNonNull(this.owner.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED));
-                speedAttribute.removeModifier(SPEED_MODIFIER_UUID);
+                speedAttribute.removeModifier(SPEED_MODIFIER_ID);
                 // see RequiemCore#INHERENT_MOB_SLOWNESS for why speed * 3
                 speedAttribute.addTemporaryModifier(
-                    new EntityAttributeModifier(SPEED_MODIFIER_UUID, "Ram speed bonus", this.speed * 3, EntityAttributeModifier.Operation.MULTIPLY_BASE));
+                    new EntityAttributeModifier(SPEED_MODIFIER_ID, this.speed * 3, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
                 this.target = target.getPos();
                 this.ramStartTime = time;
                 this.direction = (new Vec3d(startPos.getX() - target.getX(), 0.0, startPos.getZ() - target.getZ())).normalize();
@@ -186,7 +186,7 @@ public class GoatRamAbility<O extends PathAwareEntity> extends DirectAbilityBase
             long time = world.getTime();
 
             if (this.owner.isSprinting() && time - this.ramStartTime < RAM_DURATION) {
-                List<LivingEntity> list = world.getTargets(LivingEntity.class, this.targetPredicate, this.owner, this.owner.getBoundingBox());
+                List<LivingEntity> list = world.getTargets(LivingEntity.class, this.targetPredicate, this.owner, this.owner.getBounds());
                 if (!list.isEmpty()) {
                     LivingEntity livingEntity = list.get(0);
                     livingEntity.damage(world.getDamageSources().mobAttackNoAggro(this.owner), (float)this.owner.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE));
@@ -210,7 +210,7 @@ public class GoatRamAbility<O extends PathAwareEntity> extends DirectAbilityBase
 
     private void finishRam() {
         this.owner.getWorld().sendEntityStatus(this.owner, EntityStatuses.FINISH_RAM);
-        Objects.requireNonNull(this.owner.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED)).removeModifier(SPEED_MODIFIER_UUID);
+        Objects.requireNonNull(this.owner.getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED)).removeModifier(SPEED_MODIFIER_ID);
         this.started = false;
     }
 }

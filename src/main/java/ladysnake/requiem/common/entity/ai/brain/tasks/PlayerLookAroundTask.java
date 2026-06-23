@@ -63,6 +63,6 @@ public class PlayerLookAroundTask extends Task<FakeServerPlayerEntity> {
     protected void keepRunning(ServerWorld serverWorld, FakeServerPlayerEntity player, long l) {
         player.getBrain().getOptionalMemory(MemoryModuleType.LOOK_TARGET).ifPresent((lookTarget) ->
             player.getBaritone().getLookBehavior().updateSecondaryTarget(
-                RotationUtils.calcRotationFromVec3d(player.getCameraPosVec(1), lookTarget.getPos())));
+                RotationUtils.calcRotationFromVec3d(player.getEyePos(), lookTarget.getPos())));
     }
 }

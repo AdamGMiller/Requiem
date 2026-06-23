@@ -45,21 +45,21 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
-import org.quiltmc.qsl.lifecycle.api.event.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import java.util.stream.Stream;
 
-public class MorticianSpawner implements ServerTickEvents.End {
+public class MorticianSpawner {
     private static final int SPAWN_COOLDOWN = 1200;
     private int ticksUntilNextSpawn;
 
     public static void init() {
-        ServerTickEvents.END.register(new MorticianSpawner());
+        MorticianSpawner spawner = new MorticianSpawner();
+        ServerTickEvents.END_SERVER_TICK.register(server -> spawner.endServerTick(server));
     }
 
-    @Override
     public void endServerTick(MinecraftServer server) {
-        if (server.shouldSpawnAnimals() && server.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING)) {
+        if (server.shouldSpawnAnimals() && server.getGameRules().getBooleanValue(GameRules.DO_MOB_SPAWNING)) {
             --this.ticksUntilNextSpawn;
             if (this.ticksUntilNextSpawn <= 0) {
                 this.ticksUntilNextSpawn = SPAWN_COOLDOWN;

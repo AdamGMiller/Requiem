@@ -47,6 +47,9 @@ import net.minecraft.loot.context.LootContextParameterSet;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.HolderLookup;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
@@ -87,14 +90,14 @@ public class LootingPossessedData extends PossessedDataBase {
     protected void dropLoot(PlayerEntity player) {
         Identifier identifier = this.getLootTable();
         ServerWorld world = (ServerWorld) this.holder.getWorld();
-        LootTable lootTable = world.getServer().getLootManager().getLootTable(identifier);
+        LootTable lootTable = world.getServer().method_58576().getLootTable(RegistryKey.of(RegistryKeys.LOOT_TABLE, identifier));
         LootContext lootContext = new LootContext.Builder(
             new LootContextParameterSet.Builder(world)
                 .addOptional(LootContextParameters.THIS_ENTITY, this.holder)
                 .add(LootContextParameters.ORIGIN, this.holder.getPos())
                 .withLuck(player.getLuck())
                 .build(RequiemLootTables.POSSESSION)
-        ).build(null);
+        ).build(java.util.Optional.empty());
         lootTable.generateLoot(lootContext, player.getInventory()::offerOrDrop);
     }
 
@@ -109,8 +112,8 @@ public class LootingPossessedData extends PossessedDataBase {
     }
 
     @Override
-    public void readFromNbt(NbtCompound tag) {
-        super.readFromNbt(tag);
+    public void readFromNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
+        super.readFromNbt(tag, registryLookup);
 
         if (tag.contains("previously_possessed")) {
             this.previouslyPossessed = tag.getBoolean("previously_possessed");
@@ -118,8 +121,8 @@ public class LootingPossessedData extends PossessedDataBase {
     }
 
     @Override
-    public void writeToNbt(NbtCompound tag) {
-        super.writeToNbt(tag);
+    public void writeToNbt(NbtCompound tag, HolderLookup.Provider registryLookup) {
+        super.writeToNbt(tag, registryLookup);
 
         if (this.previouslyPossessed) {
             tag.putBoolean("previously_possessed", true);

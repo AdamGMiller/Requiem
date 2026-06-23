@@ -45,6 +45,7 @@ import ladysnake.requiem.common.network.RequiemNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 import javax.annotation.Nonnull;
@@ -87,14 +88,14 @@ public final class PlayerBodyTracker implements ServerTickingComponent {
     }
 
     @Override
-    public void writeToNbt(@Nonnull NbtCompound tag) {
+    public void writeToNbt(@Nonnull NbtCompound tag, HolderLookup.Provider registryLookup) {
         if (this.anchorUuid != null) {
             tag.putUuid("AnchorUuid", this.anchorUuid);
         }
     }
 
     @Override
-    public void readFromNbt(@Nonnull NbtCompound tag) {
+    public void readFromNbt(@Nonnull NbtCompound tag, HolderLookup.Provider registryLookup) {
         if (tag.containsUuid("AnchorUuid")) {
             this.anchorUuid = tag.getUuid("AnchorUuid");
         }

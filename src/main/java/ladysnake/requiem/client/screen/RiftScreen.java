@@ -194,7 +194,7 @@ public class RiftScreen extends HandledScreen<RiftScreenHandler> {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics);
+        this.renderBackground(graphics, mouseX, mouseY, delta);
         super.render(graphics, mouseX, mouseY, delta);
     }
 
@@ -243,8 +243,8 @@ public class RiftScreen extends HandledScreen<RiftScreenHandler> {
     }
 
     @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
-        this.selectionIndex = Math.floorMod((int) (this.getSelectionIndex() - amount), this.overlappingSelections);
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        this.selectionIndex = Math.floorMod((int) (this.getSelectionIndex() - verticalAmount), this.overlappingSelections);
         return true;
     }
 

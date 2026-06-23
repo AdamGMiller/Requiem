@@ -36,8 +36,9 @@ package ladysnake.requiem.common.command;
 
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
-import net.minecraft.command.CommandException;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -52,6 +53,12 @@ import static net.minecraft.server.command.CommandManager.literal;
 
 public final class RequiemEtherealCommand {
     public static final String ETHEREAL_SUBCOMMAND = "vagrant";
+    private static final DynamicCommandExceptionType SET_MORTAL_EXCEPTION = new DynamicCommandExceptionType(
+        player -> Text.translatable("requiem:commands.ethereal.set.fail.mortal", player)
+    );
+    private static final DynamicCommandExceptionType SET_FAILED_EXCEPTION = new DynamicCommandExceptionType(
+        player -> Text.translatable("requiem:commands.ethereal.set.fail", player)
+    );
 
     static LiteralArgumentBuilder<ServerCommandSource> etherealSubcommand() {
         return literal(ETHEREAL_SUBCOMMAND)
@@ -87,15 +94,15 @@ public final class RequiemEtherealCommand {
         return remnant ? 1 : 0;
     }
 
-    private static int setEthereal(ServerCommandSource source, Collection<ServerPlayerEntity> players, boolean ethereal) {
+    private static int setEthereal(ServerCommandSource source, Collection<ServerPlayerEntity> players, boolean ethereal) throws CommandSyntaxException {
         int count = 0;
         for (ServerPlayerEntity player : players) {
             if (RemnantComponent.get(player).isVagrant() != ethereal) {
                 if (!isRemnant(player)) {
-                    throw new CommandException(Text.translatable("requiem:commands.ethereal.set.fail.mortal", player.getDisplayName()));
+                    throw SET_MORTAL_EXCEPTION.create(player.getDisplayName());
                 }
                 if (!RemnantComponent.get(player).setVagrant(ethereal)) {
-                    throw new CommandException(Text.translatable("requiem:commands.ethereal.set.fail", player.getDisplayName()));
+                    throw SET_FAILED_EXCEPTION.create(player.getDisplayName());
                 }
                 sendSetEtherealFeedback(source, player, ethereal);
                 ++count;
@@ -109,7 +116,7 @@ public final class RequiemEtherealCommand {
         if (source.getEntity() == player) {
             source.sendFeedback(() -> Text.translatable("requiem:commands.ethereal.set.success.self", name), true);
         } else {
-            if (source.getWorld().getGameRules().getBoolean(GameRules.SEND_COMMAND_FEEDBACK)) {
+            if (source.getWorld().getGameRules().getBooleanValue(GameRules.SEND_COMMAND_FEEDBACK)) {
                 player.sendSystemMessage(Text.translatable("requiem:commands.ethereal.set.target", name));
             }
 

@@ -34,28 +34,29 @@
  */
 package ladysnake.requiem.common.item;
 
-import com.google.common.collect.ImmutableMultimap;
-import com.google.common.collect.Multimap;
+import ladysnake.requiem.Requiem;
 import ladysnake.requiem.common.entity.RequiemEntityAttributes;
-import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.entity.EquipmentSlotGroup;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
+import net.minecraft.registry.Holder;
+import net.minecraft.registry.Registries;
 
-import java.util.UUID;
 
 public class CreativeSoulVesselItem extends EmptySoulVesselItem {
-    private static final UUID SOUL_OFFENSE_MODIFIER_ID = UUID.fromString("51ace24e-23b8-4571-901a-cc73f822b329");
+    private static final Holder<EntityAttribute> SOUL_OFFENSE_ATTRIBUTE = RequiemEntityAttributes.SOUL_OFFENSE;
 
-    private final Multimap<EntityAttribute, EntityAttributeModifier> attributeModifiers = ImmutableMultimap.of(
-        RequiemEntityAttributes.SOUL_OFFENSE, new EntityAttributeModifier(SOUL_OFFENSE_MODIFIER_ID, "Creative vessel modifier", 1E12, EntityAttributeModifier.Operation.ADDITION)
-    );
+    private final AttributeModifiersComponent attributeModifiers = AttributeModifiersComponent.builder()
+        .add(SOUL_OFFENSE_ATTRIBUTE, new EntityAttributeModifier(Requiem.id("creative_vessel_modifier"), 1E12, EntityAttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.HAND)
+        .build();
 
     public CreativeSoulVesselItem(Settings settings) {
         super(settings);
     }
 
     @Override
-    public Multimap<EntityAttribute, EntityAttributeModifier> getAttributeModifiers(EquipmentSlot slot) {
-        return slot.getType() == EquipmentSlot.Type.HAND ? this.attributeModifiers : super.getAttributeModifiers(slot);
+    public AttributeModifiersComponent getAttributeModifiers() {
+        return this.attributeModifiers;
     }
 }

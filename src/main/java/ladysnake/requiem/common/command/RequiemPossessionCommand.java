@@ -35,9 +35,10 @@
 package ladysnake.requiem.common.command;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import ladysnake.requiem.api.v1.possession.PossessionComponent;
 import ladysnake.requiem.api.v1.remnant.RemnantComponent;
-import net.minecraft.command.CommandException;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.MobEntity;
@@ -53,6 +54,15 @@ import static net.minecraft.server.command.CommandManager.literal;
 
 public final class RequiemPossessionCommand {
     public static final String POSSESSION_SUBCOMMAND = "possession";
+    private static final DynamicCommandExceptionType START_NOT_MOB_EXCEPTION = new DynamicCommandExceptionType(
+        entity -> Text.translatable("requiem:commands.possession.start.fail.not_mob", entity)
+    );
+    private static final DynamicCommandExceptionType START_NOT_INCORPOREAL_EXCEPTION = new DynamicCommandExceptionType(
+        player -> Text.translatable("requiem:commands.possession.start.fail.not_incorporeal", player)
+    );
+    private static final DynamicCommandExceptionType START_FAILED_EXCEPTION = new DynamicCommandExceptionType(
+        entity -> Text.translatable("requiem:commands.possession.start.fail", entity)
+    );
 
     static LiteralArgumentBuilder<ServerCommandSource> possessionSubcommand() {
         return literal(POSSESSION_SUBCOMMAND)
@@ -78,19 +88,19 @@ public final class RequiemPossessionCommand {
             );
     }
 
-    private static int startPossession(ServerCommandSource source, Entity possessed, ServerPlayerEntity player) {
+    private static int startPossession(ServerCommandSource source, Entity possessed, ServerPlayerEntity player) throws CommandSyntaxException {
         if (!(possessed instanceof MobEntity)) {
-            throw new CommandException(Text.translatable("requiem:commands.possession.start.fail.not_mob", possessed.getDisplayName()));
+            throw START_NOT_MOB_EXCEPTION.create(possessed.getDisplayName());
         }
 
         if (!RemnantComponent.get(player).isIncorporeal()) {
-            throw new CommandException(Text.translatable("requiem:commands.possession.start.fail.not_incorporeal", player.getDisplayName()));
+            throw START_NOT_INCORPOREAL_EXCEPTION.create(player.getDisplayName());
         }
 
         boolean success = PossessionComponent.get(player).startPossessing((MobEntity) possessed);
 
         if (!success) {
-            throw new CommandException(Text.translatable("requiem:commands.possession.start.fail", possessed.getDisplayName()));
+            throw START_FAILED_EXCEPTION.create(possessed.getDisplayName());
         }
 
 

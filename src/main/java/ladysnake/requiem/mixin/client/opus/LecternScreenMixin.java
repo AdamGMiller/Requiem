@@ -56,13 +56,13 @@ public abstract class LecternScreenMixin extends BookScreen {
 
     @Inject(method = "updatePageProvider", at = @At("HEAD"), cancellable = true)
     private void updatePageProvider(CallbackInfo ci) {
-        ItemStack book = this.handler.getBookItem();
+        ItemStack book = this.handler.getBook();
         Item bookItem = book.getItem();
         if (bookItem instanceof OpusDemoniumItem) {
-            this.setPageProvider(new WritableBookContents(book));
+            this.setPageProvider(BookScreen.Contents.create(book));
             ci.cancel();
         } else if (bookItem instanceof DemonSoulVesselItem) {
-            this.setPageProvider(new WrittenOpusContents((DemonSoulVesselItem) bookItem));
+            this.setPageProvider(WrittenOpusContents.create((DemonSoulVesselItem) bookItem));
             ci.cancel();
         }
     }

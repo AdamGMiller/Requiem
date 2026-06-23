@@ -35,13 +35,13 @@
 package ladysnake.requiem.common.command;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.server.command.ServerCommandSource;
 
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import static net.minecraft.server.command.CommandManager.literal;
@@ -70,7 +70,7 @@ public final class RequiemCommand {
     }
 
     private static boolean checkPermissions(ServerCommandSource source) {
-        if (source.hasPermissionLevel(2)) return true;
+        if (source.hasPermission(2)) return true;
 
         for (String perm : permissions) {
             if (Permissions.check(source, perm)) {
@@ -80,17 +80,22 @@ public final class RequiemCommand {
         return false;
     }
 
-    public static <T> int runOne(T element, Consumer<T> action) {
+    public static <T> int runOne(T element, ThrowingConsumer<T> action) throws CommandSyntaxException {
         action.accept(element);
         return 1;
     }
 
-    public static <T> int runMany(Collection<T> collection, Consumer<T> action) {
+    public static <T> int runMany(Collection<T> collection, ThrowingConsumer<T> action) throws CommandSyntaxException {
         int count = 0;
         for (T element : collection) {
             action.accept(element);
             count++;
         }
         return count;
+    }
+
+    @FunctionalInterface
+    public interface ThrowingConsumer<T> {
+        void accept(T element) throws CommandSyntaxException;
     }
 }
