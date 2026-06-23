@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "automatone",
+  "version": "${version}",
+  "name": "Automatone",
+  "description": "A serverside Minecraft pathfinder bot.",
+  "authors": [
+    "leijurv",
+    "Brady",
+    "Pyrofab"
+  ],
+  "contact": {
+    "sources": "https://github.com/Ladysnake/automatone",
+    "issues": "https://github.com/Ladysnake/automatone/issues"
+  },
+  "license": "LGPL-3.0-or-later",
+  "icon": "assets/automatone/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "baritone.Automatone"
+    ],
+    "client": [
+      "baritone.AutomatoneClient"
+    ],
+    "cardinal-components": [
+      "baritone.AutomatoneComponents"
+    ]
+  },
+  "mixins": [
+    "mixins.automatone.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cardinal-components-base": "*",
+    "cardinal-components-entity": "*",
+    "cardinal-components-world": "*"
+  }
+}
