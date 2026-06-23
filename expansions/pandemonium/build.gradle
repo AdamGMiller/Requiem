@@ -2,24 +2,26 @@ archivesBaseName = "${rootProject.archivesBaseName}-${project.name.toLowerCase(L
 group = "${rootProject.group}.${rootProject.archivesBaseName}"
 
 dependencies {
-    implementation project(path: ":requiem-api", configuration: "namedElements")
-    implementation project(path: ":requiem-core", configuration: "namedElements")
-    implementation project(path: ":", configuration: "namedElements")
-    implementation project(path: ":pandemonium-api", configuration: "namedElements")
-    include project(":pandemonium-api")
-    modImplementation libs.bundles.requiredLibraries
-    modCompileOnly libs.modmenu
-    modCompileOnly libs.bundles.cloth
-    modCompileOnly (compatLibs.origins) { transitive = false }
+    // Sibling modules (named dev classpath)
+    api project(path: ":requiem-api", configuration: "namedElements")
+    api project(path: ":requiem-core", configuration: "namedElements")
+    api project(path: ":", configuration: "namedElements")
+    api project(path: ":automatone", configuration: "namedElements")
+
+    // Cardinal Components
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-base:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-entity:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-scoreboard:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake.cardinal-components-api:cardinal-components-world:${rootProject.cca_version}") { exclude group: "net.fabricmc" }
+
+    // Required Ladysnake libraries
+    modImplementation("org.ladysnake:satin:${rootProject.satin_version}") { exclude group: "net.fabricmc" }
+    modImplementation("io.github.ladysnake:PlayerAbilityLib:${rootProject.pal_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake:blabber:${rootProject.blabber_version}") { exclude group: "net.fabricmc" }
+    modImplementation("org.ladysnake:impersonate:${rootProject.impersonate_version}") { exclude group: "net.fabricmc" }
+    modImplementation("me.lucko:fabric-permissions-api:${rootProject.fpa_version}") { exclude group: "net.fabricmc" }
 }
 
 jar {
     from rootProject.files("LICENSE-CODE", "LICENSE-ART")
-}
-
-chenille {
-    configurePublishing {
-        withLadysnakeMaven()
-        withCurseforgeRelease()
-    }
 }

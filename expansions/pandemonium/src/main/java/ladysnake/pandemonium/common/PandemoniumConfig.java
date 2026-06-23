@@ -34,20 +34,14 @@
  */
 package ladysnake.pandemonium.common;
 
-import blue.endless.jankson.Comment;
-import io.github.fablabsmc.fablabs.api.fiber.v1.annotation.AnnotatedSettings;
-import io.github.fablabsmc.fablabs.api.fiber.v1.annotation.SettingNamingConvention;
-import io.github.fablabsmc.fablabs.api.fiber.v1.exception.ValueDeserializationException;
-import io.github.fablabsmc.fablabs.api.fiber.v1.serialization.FiberSerialization;
-import io.github.fablabsmc.fablabs.api.fiber.v1.serialization.JanksonValueSerializer;
-import io.github.fablabsmc.fablabs.api.fiber.v1.tree.ConfigBranch;
-import io.github.fablabsmc.fablabs.api.fiber.v1.tree.ConfigTree;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import ladysnake.requiem.Requiem;
-import org.quiltmc.loader.api.QuiltLoader;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.Reader;
+import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -55,29 +49,24 @@ public final class PandemoniumConfig {
     public static final PossessConfig possession = new PossessConfig();
 
     public static class PossessConfig {
-        @Comment("Toggles whether all mobs can be possessed by default. Individual mobs can still be configured through datapacks.")
         public boolean allowPossessingAllMobs = false;
     }
 
-    private static final AnnotatedSettings settings = AnnotatedSettings.builder()
-        .useNamingConvention(SettingNamingConvention.SNAKE_CASE)
-        .build();
-    private static final ConfigBranch configTree = ConfigTree.builder()
-        .fork("possession").applyFromPojo(possession, settings).finishBranch()
-        .build();
-
-    private static final Path configPath = QuiltLoader.getConfigDir().resolve("pandemonium.json5");
-    private static final JanksonValueSerializer serializer = new JanksonValueSerializer(false);
-
-    public static ConfigBranch configTree() {
-        return configTree;
+    private static class Root {
+        public PossessConfig possession = PandemoniumConfig.possession;
     }
+
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Path configPath = FabricLoader.getInstance().getConfigDir().resolve("pandemonium.json");
 
     public static void load() {
         if (Files.exists(configPath)) {
-            try (InputStream in = Files.newInputStream(configPath)) {
-                FiberSerialization.deserialize(configTree, in, serializer);
-            } catch (IOException | ValueDeserializationException e) {
+            try (Reader in = Files.newBufferedReader(configPath)) {
+                Root root = GSON.fromJson(in, Root.class);
+                if (root != null && root.possession != null) {
+                    possession.allowPossessingAllMobs = root.possession.allowPossessingAllMobs;
+                }
+            } catch (IOException | RuntimeException e) {
                 Requiem.LOGGER.error("[Pandemonium] Failed to load config", e);
             }
         }
@@ -85,8 +74,10 @@ public final class PandemoniumConfig {
     }
 
     public static void save() {
-        try (OutputStream out = Files.newOutputStream(configPath)) {
-            FiberSerialization.serialize(configTree, out, serializer);
+        Root root = new Root();
+        root.possession = possession;
+        try (Writer out = Files.newBufferedWriter(configPath)) {
+            GSON.toJson(root, out);
         } catch (IOException e) {
             Requiem.LOGGER.error("[Pandemonium] Failed to save config", e);
         }

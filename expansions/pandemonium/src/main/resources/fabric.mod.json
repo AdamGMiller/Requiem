@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "pandemonium",
+  "version": "${version}",
+  "name": "Requiem: Pandemonium",
+  "description": "Death revamped and ethereal powers",
+  "icon": "assets/pandemonium/icon.png",
+  "license": "GPL-3.0-or-later",
+  "environment": "*",
+  "authors": [
+    "Pyrofab",
+    "doctor4t",
+    "UpcraftLP"
+  ],
+  "contact": {
+    "sources": "https://github.com/Ladysnake/Requiem",
+    "issues": "https://github.com/Ladysnake/Requiem/issues",
+    "homepage": "https://ladysnake.github.io/wiki/requiem/pandemonium"
+  },
+  "entrypoints": {
+    "main": [
+      "ladysnake.pandemonium.Pandemonium"
+    ],
+    "client": [
+      "ladysnake.pandemonium.client.PandemoniumClient"
+    ]
+  },
+  "mixins": [
+    "mixins.pandemonium.common.json",
+    {
+      "config": "mixins.pandemonium.client.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "requiem": "*",
+    "impersonate": "*",
+    "automatone": "*"
+  }
+}
