@@ -25,7 +25,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 
 public interface DirectAbility<E extends LivingEntity, T extends Entity> extends MobAbility<E> {
-    Identifier ABILITY_ICON = new Identifier("requiem", "textures/gui/ability_icon.png");
+    Identifier ABILITY_ICON = Identifier.of("requiem", "textures/gui/ability_icon.png");
 
     /**
      * If the range is 0, the vanilla targeting system is used

@@ -24,6 +24,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 
 import java.util.Locale;
 
@@ -40,7 +41,10 @@ public final class MoreCodecs {
     );
 
     public static Codec<Text> text(Codec<JsonElement> jsonCodec) {
-        return jsonCodec.xmap(Text.Serializer::fromJson, Text.Serializer::toJsonTree);
+        return jsonCodec.flatXmap(
+            json -> TextCodecs.CODEC.parse(JsonOps.INSTANCE, json),
+            text -> TextCodecs.CODEC.encodeStart(JsonOps.INSTANCE, text)
+        );
     }
 
     public static <E extends Enum<E>> Codec<E> enumeration(Class<E> enumType) {

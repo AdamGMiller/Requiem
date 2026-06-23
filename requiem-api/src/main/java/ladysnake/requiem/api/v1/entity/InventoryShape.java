@@ -57,7 +57,7 @@ public enum InventoryShape {
     private final int entityShiftY;
 
     private static Identifier background(String name) {
-        return new Identifier("requiem", "textures/gui/" + name);
+        return Identifier.of("requiem", "textures/gui/" + name);
     }
 
     private final @Nullable Identifier background;

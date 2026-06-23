@@ -6,40 +6,15 @@ pluginManagement {
         }
         maven {
             name = 'Quilt'
-            url = "https://maven.quiltmc.org/repository/release"
+            url = 'https://maven.quiltmc.org/repository/release'
         }
-        maven {
-            name = 'Cotton'
-            url = 'https://server.bbkr.space/artifactory/libs-release/'
-        }
-        mavenLocal()
         gradlePluginPortal()
+        mavenCentral()
+        mavenLocal()
     }
 }
 
 rootProject.name = 'requiem'
 
-include "requiem-api"
-include "requiem-core"
-include "requiem-core:vaquero"
-
-['pandemonium'].forEach {
-    include it
-    include "${it}-api"
-    project(":$it").projectDir = file("expansions/$it")
-    project(":${it}-api").projectDir = file("expansions/$it/api")
-}
-
-dependencyResolutionManagement {
-    versionCatalogs {
-        compatLibs {
-            from(files('gradle/compat-libs.versions.toml'))
-        }
-        metaLibs {
-            from(files('gradle/meta-libs.versions.toml'))
-        }
-        testLibs {
-            from(files('gradle/test-libs.versions.toml'))
-        }
-    }
-}
+// Incremental port: only requiem-api enabled for now.
+include 'requiem-api'

@@ -23,6 +23,7 @@ import ladysnake.requiem.api.v1.entity.ability.MobAbilityController;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.registry.HolderLookup;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
@@ -61,12 +62,12 @@ public class DummyMobAbilityController implements MobAbilityController {
     }
 
     @Override
-    public void readFromNbt(NbtCompound compoundTag) {
+    public void readFromNbt(NbtCompound compoundTag, HolderLookup.Provider registryLookup) {
         // NO-OP
     }
 
     @Override
-    public void writeToNbt(NbtCompound compoundTag) {
+    public void writeToNbt(NbtCompound compoundTag, HolderLookup.Provider registryLookup) {
         // NO-OP
     }
 

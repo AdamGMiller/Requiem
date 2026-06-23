@@ -1,15 +1,7 @@
 archivesBaseName = "Requiem-API"
-group = rootProject.group
 
 dependencies {
-    modApi(libs.cca.base)
-    modApi(libs.locki)
-    modApi(libs.automatone)
-}
-
-chenille {
-    license = 'LGPL'
-    configurePublishing {
-        withLadysnakeMaven()
-    }
+    modApi "org.ladysnake.cardinal-components-api:cardinal-components-base:${rootProject.cca_version}"
+    modApi "org.ladysnake.cardinal-components-api:cardinal-components-entity:${rootProject.cca_version}"
+    modApi "org.ladysnake:locki:${rootProject.locki_version}"
 }
