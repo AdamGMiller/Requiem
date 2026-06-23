@@ -34,21 +34,35 @@
  */
 package ladysnake.requiem.common.entity;
 
+import com.mojang.serialization.DynamicOps;
+import io.netty.buffer.Unpooled;
 import org.ladysnake.elmendorf.GameTestUtil;
 import ladysnake.requiem.api.v1.record.GlobalRecord;
 import ladysnake.requiem.common.RequiemRecordTypes;
 import ladysnake.requiem.common.block.RequiemBlocks;
 import ladysnake.requiem.common.block.obelisk.ObeliskTests;
 import ladysnake.requiem.common.block.obelisk.RunestoneBlockEntity;
+import ladysnake.requiem.common.item.RequiemItems;
 import ladysnake.requiem.core.record.EntityPositionClerk;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.registry.RegistryOps;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.GameTestException;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.village.TradeOffer;
+import net.minecraft.village.TradeOfferList;
+import net.minecraft.village.TradeableItem;
+
+import java.util.Optional;
 
 public class MorticianEntityTests implements FabricGameTest {
     @GameTest(structureName = ObeliskTests.POWERED_SMALL_OBELISK)
@@ -83,5 +97,38 @@ public class MorticianEntityTests implements FabricGameTest {
                     .isPresent()
             );
         });
+    }
+
+    /**
+     * 1.21 moved trade serialization to {@link TradeOfferList#CODEC} / {@link TradeOfferList#PACKET_CODEC}.
+     * This verifies a mortician's demon {@link RemnantTradeOffer} survives both the disk (NBT) round-trip
+     * and the client-sync (packet) round-trip as a {@link RemnantTradeOffer}, rather than being downgraded
+     * to a plain offer (or crashing, as the old {@code TradeOfferList(NbtCompound)} mixin did).
+     */
+    @GameTest(structureName = FabricGameTest.EMPTY_STRUCTURE)
+    public void demonTradesSurviveSerialization(TestContext ctx) {
+        RemnantTradeOffer original = new RemnantTradeOffer(
+            new TradeOffer(new TradeableItem(Items.GOLD_INGOT, 32), Optional.of(new TradeableItem(Items.NETHERITE_INGOT)), new ItemStack(RequiemItems.SEALED_REMNANT_VESSEL), 1, 1, 0.05F),
+            new TradeOffer(new TradeableItem(RequiemItems.EMPTY_SOUL_VESSEL), Optional.of(new TradeableItem(Items.NETHERITE_INGOT)), new ItemStack(RequiemItems.SEALED_REMNANT_VESSEL), 1, 1, 0.05F),
+            true
+        );
+        original.setRemnant(true);
+        TradeOfferList offers = new TradeOfferList();
+        offers.add(original);
+
+        RegistryByteBuf buf = new RegistryByteBuf(Unpooled.buffer(), ctx.getWorld().getRegistryManager());
+        TradeOfferList.PACKET_CODEC.encode(buf, offers);
+        TradeOfferList synced = TradeOfferList.PACKET_CODEC.decode(buf);
+        GameTestUtil.assertTrue("Packet round-trip should keep exactly one offer", synced.size() == 1);
+        GameTestUtil.assertTrue("Synced offer should remain a RemnantTradeOffer", synced.get(0) instanceof RemnantTradeOffer);
+        GameTestUtil.assertTrue("Synced demon trade should still flag exorcism", ((RemnantTradeOffer) synced.get(0)).isExorcism());
+
+        DynamicOps<NbtElement> ops = RegistryOps.create(NbtOps.INSTANCE, ctx.getWorld().getRegistryManager());
+        NbtElement saved = TradeOfferList.CODEC.encodeStart(ops, offers).getOrThrow();
+        TradeOfferList loaded = TradeOfferList.CODEC.parse(ops, saved).getOrThrow();
+        GameTestUtil.assertTrue("NBT round-trip should keep exactly one offer", loaded.size() == 1);
+        GameTestUtil.assertTrue("Loaded offer should remain a RemnantTradeOffer", loaded.get(0) instanceof RemnantTradeOffer);
+
+        ctx.complete();
     }
 }
