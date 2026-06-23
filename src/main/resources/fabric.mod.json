@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "id": "requiem",
+  "version": "${version}",
+  "name": "Requiem",
+  "description": "Death revamped and ethereal powers",
+  "icon": "assets/requiem/skull_logo.png",
+  "license": "GPL-2.0-or-later",
+  "environment": "*",
+  "authors": [
+    "Pyrofab",
+    "doctor4t",
+    "sekoia",
+    "UpcraftLP",
+    "SciRave"
+  ],
+  "contact": {
+    "sources": "https://github.com/Ladysnake/Requiem",
+    "issues": "https://github.com/Ladysnake/Requiem/issues",
+    "homepage": "https://ladysnake.github.io/wiki/requiem"
+  },
+  "entrypoints": {
+    "main": [
+      "ladysnake.requiem.Requiem"
+    ],
+    "client": [
+      "ladysnake.requiem.client.RequiemClient"
+    ],
+    "requiem:plugin": [
+      "ladysnake.requiem.common.VanillaRequiemPlugin"
+    ],
+    "cardinal-components": [
+      "ladysnake.requiem.common.RequiemComponents"
+    ],
+    "cardinal-components-entity": [
+      "ladysnake.requiem.compat.RequiemCompatibilityManager::registerEntityComponentFactories"
+    ]
+  },
+  "mixins": [
+    "mixins.requiem.common.json",
+    {
+      "config": "mixins.requiem.client.json",
+      "environment": "client"
+    },
+    {
+      "config": "mixins.requiem.compat.json",
+      "environment": "*"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "requiem-api": "*",
+    "requiem-core": "*",
+    "cardinal-components-base": "*",
+    "cardinal-components-entity": "*",
+    "satin": "*",
+    "automatone": "*",
+    "impersonate": "*",
+    "fabric-permissions-api-v0": "*",
+    "locki": "*",
+    "playerabilitylib": "*"
+  },
+  "breaks": {
+    "optifabric": "*"
+  },
+  "custom": {
+    "loom:injected_interfaces": {
+      "net/minecraft/class_8109": [
+        "ladysnake/requiem/common/damage/DamageSourcesExt"
+      ]
+    },
+    "modmenu": {
+      "links": {
+        "modmenu.discord": "https://ladysnake.glitch.me/discord"
+      }
+    }
+  }
+}
